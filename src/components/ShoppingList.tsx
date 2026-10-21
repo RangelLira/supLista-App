@@ -156,12 +156,10 @@ function createStyles(c: typeof darkColors) {
     actionBarBtnText: { color: 'white', fontSize: 11, fontWeight: '600', textAlign: 'center' },
     gridBtnTextDisabled: { color: c.textSecondary, fontSize: 11, fontWeight: '600', textAlign: 'center' },
     gridBtnPrimary: { backgroundColor: c.primary },
-    gridBtnSuccess: { backgroundColor: c.success },
-    gridBtnDanger: { backgroundColor: c.danger },
     gridBtnDisabled: { backgroundColor: c.bgSecondary, opacity: 0.4 },
 
-    // Calculadora clean — no fim da lista
-    calcWrap: { marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: c.border },
+    // Calculadora — barra fixa acima da lista de itens
+    calcBar: { marginHorizontal: 16, marginTop: 12, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: c.border },
     calcTotal: { color: c.textPrimary, fontSize: 16, fontWeight: '700' },
     calcWarn: { color: c.textSecondary, fontSize: 12, fontStyle: 'italic', marginTop: 4 },
 
@@ -374,7 +372,13 @@ function AddItemModal({ visible, onClose, onSave, editItem, existingItems = [],
   const [price, setPrice] = useState('');
   const [priceType, setPriceType] = useState<'unit' | 'total'>('unit');
   const [showUnitPicker, setShowUnitPicker] = useState(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
+  // Preenche/zera os campos só ao ABRIR (ou trocar o item em edição). Antes o
+  // efeito dependia de `onClose` — arrow inline recriada a cada render do pai —,
+  // então qualquer re-render (ex.: snapshot do parceiro numa lista compartilhada)
+  // zerava o que o usuário estava digitando.
   useEffect(() => {
     if (!visible) return;
     if (editItem) {
@@ -390,12 +394,17 @@ function AddItemModal({ visible, onClose, onSave, editItem, existingItems = [],
       setPrice('');
       setPriceType('unit');
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, editItem?.id]);
+
+  useEffect(() => {
+    if (!visible) return;
     const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
-      onClose();
+      onCloseRef.current();
       return true;
     });
     return () => backHandler.remove();
-  }, [visible, editItem, onClose]);
+  }, [visible]);
 
   const getUnitLabel = () => t.units[selectedUnit as keyof typeof t.units] ?? (AVAILABLE_UNITS.find(u => u.value === selectedUnit)?.label || 'Unidade');
 
@@ -916,7 +925,6 @@ interface ShoppingListScreenProps {
   list: ShoppingList;
   onBack: () => void;
   onUpdate: (list: ShoppingList) => void;
-  onDelete: (id: number) => void;
   allLists?: ShoppingList[];
   onNavigateToList?: (id: number) => void;
   onComplete?: () => void;
@@ -928,7 +936,7 @@ interface ShoppingListScreenProps {
   sharedWithUid?: string | null;
 }
 
-export function ShoppingListScreen({ list, onBack, onUpdate, onDelete, allLists = [], onNavigateToList,
+export function ShoppingListScreen({ list, onBack, onUpdate, allLists = [], onNavigateToList,
   onComplete, onReopen, onArchive, onShare, onOpenSettings,
   isSharedWithMe = false, sharedWithUid = null,
 }: ShoppingListScreenProps) {
@@ -1122,22 +1130,6 @@ export function ShoppingListScreen({ list, onBack, onUpdate, onDelete, allLists 
     ]);
   };
 
-  const handleDelete = () => {
-    if (isSharedWithMe) {
-      // O colaborador pode excluir ITENS, mas não a lista inteira — só o dono.
-      Alert.alert(t.alerts.cantDeleteSharedList, t.alerts.cantDeleteSharedListMsg);
-      return;
-    }
-    Alert.alert(
-      t.alerts.deleteList,
-      t.alerts.deleteListMsg(list.name),
-      [
-        { text: t.common.cancel, style: 'cancel' },
-        { text: t.common.delete, style: 'destructive', onPress: () => { onDelete(list.id); onBack(); } },
-      ]
-    );
-  };
-
   const formatQuantity = (item: ListItem) => {
     const q = `${t.shoppingItem.qtyLabel} ${item.quantity}`;
     if (!item.unit || item.unit === 'unidade') return q;
@@ -1212,7 +1204,11 @@ export function ShoppingListScreen({ list, onBack, onUpdate, onDelete, allLists 
         <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
       </View>
 
-      {/* Linha de ações — 4 botões: Anotações | Compartilhar | Excluir | Concluir/Reabrir */}
+      {/* Linha de ações — 3 botões, todos reversíveis, todos na cor do tema:
+          Anotações | Compartilhar (ou Sair, com confirmação) | Concluir/Reabrir.
+          Não há "Excluir" aqui de propósito: testers marcavam itens e tocavam
+          Excluir achando que apagaria os marcados — apagava a lista. Lista se
+          exclui pelo swipe ← do card em Listas; item, pelo swipe ← do item. */}
       <View style={styles.actionBarRow}>
         <TouchableOpacity
           style={[styles.actionBarBtn, styles.gridBtnPrimary]}
@@ -1221,7 +1217,7 @@ export function ShoppingListScreen({ list, onBack, onUpdate, onDelete, allLists 
         </TouchableOpacity>
 
         {isSharedWithMe ? (
-          <TouchableOpacity style={[styles.actionBarBtn, styles.gridBtnDanger]} onPress={onShare}>
+          <TouchableOpacity style={[styles.actionBarBtn, styles.gridBtnPrimary]} onPress={onShare}>
             <Text style={styles.actionBarBtnText}>{t.common.exit}</Text>
           </TouchableOpacity>
         ) : (
@@ -1234,18 +1230,30 @@ export function ShoppingListScreen({ list, onBack, onUpdate, onDelete, allLists 
           </TouchableOpacity>
         )}
 
-        <TouchableOpacity style={[styles.actionBarBtn, styles.gridBtnDanger]} onPress={handleDelete}>
-          <Text style={styles.actionBarBtnText}>{t.common.delete}</Text>
-        </TouchableOpacity>
-
         <TouchableOpacity
-          style={[styles.actionBarBtn, styles.gridBtnSuccess]}
+          style={[styles.actionBarBtn, styles.gridBtnPrimary]}
           onPress={list.isCompleted ? onReopen : onComplete}>
           <Text style={styles.actionBarBtnText}>
             {list.isCompleted ? t.common.reopen : t.common.complete}
           </Text>
         </TouchableOpacity>
       </View>
+
+      {/* Calculadora — barra fixa acima do 1º item (antes ficava no fim da
+          lista e sumia da vista em listas longas). Aparece ao haver item
+          CONCLUÍDO com preço; soma só os concluídos. O aviso surge quando algum
+          concluído está sem preço. Falta de preço nunca impede concluir.
+          O lado direito fica reservado pra ordenação (Pendência #14). */}
+      {hasPricedChecked && (
+        <View style={styles.calcBar}>
+          <Text style={styles.calcTotal}>
+            {t.calc.total}: R$ {total.toFixed(2).replace('.', ',')}
+          </Text>
+          {checkedItems.some(i => i.price == null) && (
+            <Text style={styles.calcWarn}>{t.calc.missingPrice}</Text>
+          )}
+        </View>
+      )}
 
       {/* CONTEÚDO — itens. FlatList em vez de ScrollView+map: uma lista pode
           chegar a centenas/milhares de itens (ver Fake user), e um ScrollView
@@ -1314,21 +1322,6 @@ export function ShoppingListScreen({ list, onBack, onUpdate, onDelete, allLists 
             </View>
           </SwipeRow>
         )}
-        // Calculadora — aparece sozinha ao haver item concluído com preço.
-        // Soma só os itens CONCLUÍDOS. O aviso surge quando algum concluído
-        // está sem preço. Falta de preço nunca impede concluir.
-        ListFooterComponent={
-          hasPricedChecked ? (
-            <View style={styles.calcWrap}>
-              <Text style={styles.calcTotal}>
-                {t.calc.total}: R$ {total.toFixed(2).replace('.', ',')}
-              </Text>
-              {checkedItems.some(i => i.price == null) && (
-                <Text style={styles.calcWarn}>{t.calc.missingPrice}</Text>
-              )}
-            </View>
-          ) : null
-        }
       />
 
       {/* Barra inferior fixa: aberta → "Adicionar item"; concluída (e minha) →

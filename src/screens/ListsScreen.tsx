@@ -541,7 +541,6 @@ export default function ListsScreen({ userName, lists, onSaveList, onUpdateList,
           list={currentList}
           onBack={() => setSelectedList(null)}
           onUpdate={onUpdateList}
-          onDelete={onDeleteList}
           onOpenSettings={onOpenSettings}
           allLists={lists}
           onNavigateToList={(id) => {
