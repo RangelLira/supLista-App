@@ -89,3 +89,15 @@ PROJECT.md
 erro_tela.jpeg
 debug-crash.jpeg
 *.local.jpeg
+
+# Segurança — padrão Contest Software (2026-11-16): segredos e arquivos locais do Claude Code
+*.jks
+keystore.properties
+*.local.md
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+.claude/worktrees/
+.claude/projects/
