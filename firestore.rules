@@ -88,5 +88,47 @@ service cloud.firestore {
                     && resource.data.ownerUid == request.auth.uid;
     }
 
+    // ── Listas compartilhadas — formato V2 (a partir do vc19) ─
+    // Itens num mapa (escrita por campo) e participantes em memberUids[].
+    // A coleção `sharedLists` acima fica só para as versões antigas (≤ vc18).
+    // - Dono e participantes lêem e editam (edição colaborativa).
+    // - ownerUid é imutável.
+    // - Só o dono mexe em memberUids (compartilhar/descompartilhar); o
+    //   participante só pode SAIR (tirar o próprio uid), nunca adicionar alguém.
+    // - Limite de participantes: 1 por enquanto (Pendência #15 aumenta).
+    // - Só o dono cria e apaga.
+    match /sharedListsV2/{docId} {
+      function isOwner() {
+        return request.auth != null && resource.data.ownerUid == request.auth.uid;
+      }
+      function isMember() {
+        return request.auth != null && request.auth.uid in resource.data.memberUids;
+      }
+      function membersOk(members) {
+        return members is list && members.size() <= 1;
+      }
+
+      allow read: if isOwner() || isMember();
+      allow create: if request.auth != null
+                    && request.resource.data.ownerUid == request.auth.uid
+                    && membersOk(request.resource.data.memberUids);
+      allow update: if (isOwner() || isMember())
+                    && request.resource.data.ownerUid == resource.data.ownerUid
+                    && membersOk(request.resource.data.memberUids)
+                    && (isOwner()
+                        || request.resource.data.memberUids == resource.data.memberUids
+                        || request.resource.data.memberUids.toSet()
+                             == resource.data.memberUids.toSet().difference([request.auth.uid].toSet()));
+      allow delete: if isOwner();
+    }
+
+    // ── Configuração do app ────────────────────────────────────
+    // config/app.minVersionCode: abaixo dela o app pede para atualizar.
+    // Leitura pública (é lida antes do login); escrita só pelo Console.
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
   }
 }

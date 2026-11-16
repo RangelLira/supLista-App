@@ -34,7 +34,7 @@ bundle exec pod install
 **supLista** is a React Native shopping/task list app (Android/iOS), forked from a larger productivity app (TaskFlow) and stripped down to just the lists feature. Package id `com.contestsoftware.suplista` (developer: Contest Software). The RN module name (`app.json` `name`, `getMainComponentName`, iOS `withModuleName`) is `supLista`. The iOS Xcode project/folder/target are still named `supList` — deliberately not renamed (invisible, risky Xcode surgery); only the bundle id and display name changed. All app logic lives in `App.tsx` and `src/`.
 
 ### State Management
-There is no external state library. `App.tsx` is the single source of truth — it holds the full `lists` array in `useState` and passes it down as props. Mutation handlers in `App.tsx` (`handleSaveList`/`handleUpdateList`/`handleDeleteList`/`handleArchiveList`/`handleUnarchiveList`) only call `setLists`; a **single `useEffect(() => saveLists(lists), [lists])`** persists to AsyncStorage (never call `saveLists` from inside a `setState` updater — the updater must stay pure). There is no item catalog anymore — "Buscar itens" / "Herdar itens" read the user's own lists directly (active + archived).
+There is no external state library. `App.tsx` is the single source of truth — it holds the full `lists` array in `useState` and passes it down as props. Mutation handlers in `App.tsx` (`handleSaveList`/`handleUpdateList`/`handleDeleteList`/`handleArchiveList`/`handleUnarchiveList`) only call `setLists`; a **single `useEffect(() => saveLists(lists), [lists])`** persists to AsyncStorage (never call `saveLists` from inside a `setState` updater — the updater must stay pure). **`handleUpdateList` is patch-based**: screens still pass the whole edited list, but it is diffed (`diffList`, `src/utils/listPatch.ts`) against the version that same render saw, and the resulting patch is applied to the *current* state via a functional updater (`applyPatch`) — so an edit made from a stale render never reverts a partner's change that arrived in between. Local-only fields (`sharedWithUid`, `archivedAt`) ride in the patch but are never pushed. There is no item catalog anymore — "Buscar itens" / "Herdar itens" read the user's own lists directly (active + archived).
 
 ### Data Model (`src/types/index.ts`)
 - **`ShoppingList`** — the only content entity. **No `type` field** — there is no shopping-vs-task list distinction; one list mixes both. A list is `isArchived` (goes to the Archive, hidden from the main screen, `archivedAt` set) or not. `notes?: string` is free-text.
@@ -130,19 +130,22 @@ Real-time sharing uses Firebase Firestore. The Firebase project is `supApps` (Co
 - `shares/{id}` — bidirectional connections between users
 - `shareRequests/{id}` — pending connection requests
 - `invites/{code}` — one-time invite codes (8 chars, single-use)
-- `sharedLists/{ownerUid}_{listId}` — shared list documents
+- `sharedListsV2/{ownerUid}_{listId}` — shared list documents (since vc19). `items` is a **map** `"i<id>" → item` (not an array) and participants are `memberUids: string[]` (max 1 for now, enforced in client + rules). Converted by `toSharedDocV2` / `listFromSharedDoc` (`src/utils/listPatch.ts`); item order follows the local copy, unknown items go on top.
+- `sharedLists/{ownerUid}_{listId}` — **legacy format (≤ vc18, item array, last-write-wins)**. Old and new app versions deliberately do not see each other. The owner's new app migrates its own shared lists on the first server snapshot (`migrateLegacySharedList`: writes V2, deletes V1). Only touched for that migration.
+- `config/app` — `{ minVersionCode }`, public read, Console-only write. If the installed `versionCode` is lower, `App.tsx` shows an "Atualize o supLista" alert linking to the Play Store.
 
 `sharedEvents/*` and `backups/*` do not exist in this app's code path (both were part of the original TaskFlow app and were stripped along with events/rotinas/backup).
 
 **Sharing permission model:**
-- A user can have multiple partners. Each list has a single `sharedWithUid` (one person at a time).
+- A user can have multiple partners. Each list has one participant at a time: server `memberUids[0]`, mirrored locally as `sharedWithUid`.
 - The receiver is a **collaborator**: full edit rights, but cannot delete.
 - Only the **owner** can delete a list or end sharing. Deleting a list also deletes its Firestore shared doc.
-- The **receiver** can exit sharing via the Sair button, which nullifies `sharedWithUid` and removes the list from local state immediately.
+- The **receiver** can exit sharing via the Sair button, which removes their own uid from `memberUids` (`arrayRemove`) and removes the list from local state immediately.
+- A doc with empty `memberUids` is a list that stopped being shared: the owner listener only clears `sharedWithUid` and never applies that doc's (stale) content.
 
 **Critical rule:** When processing Firestore snapshots, always process the snapshot data directly — never make additional queries inside a snapshot callback.
 
-**Sync write path:** `handleUpdateList` calls `syncSharedList(list)` on every edit, but it's **debounced per list id (~700ms)** — checking many items / typing notes coalesces into one Firestore write. The timer reads the *live* list from `listsRef` when it fires, so it always pushes current state and self-cancels if the list was unshared or deleted meanwhile (`cancelPendingSync` on delete). Writes go through `toSharedDoc(list)` (`src/utils/firestore.ts`) — an explicit whitelist that keeps local-only fields (`isSharedWithMe`) and any `undefined` out of the shared doc; `ownerUid` always comes from the caller's argument.
+**Sync write path:** every edit becomes a `ListPatch` and is pushed **immediately** by `pushPatch` → `pushListPatch` as a field-path `update()` (`items.i<id>.isChecked`, `FieldValue.delete()` for removed items). No debounce, no whole-doc writes: Firestore applies local writes to its cache at once (even offline), so every incoming snapshot already includes our pending edits, and the server merges concurrent edits — they only conflict on the *same field of the same item*. Editing an item in `AddItemModal` sends only the fields the user changed since opening the modal (`updateItem`). Incomplete map entries (a field write racing a delete) are dropped on read.
 
 ### ID Generation
 List and item IDs come from `nextId()` (`src/utils/id.ts`) — a millisecond timestamp that's forced strictly increasing, so two entities created in the same ms (create list + add item, inherit several items, fast taps) never collide within a session, and a new session's `Date.now()` is always above the previous session's IDs. Never use bare `Date.now()` for an id. `migrateListSchema` repairs a missing/non-numeric id on load (derives from `createdAt` when possible, else `nextId()`). IDs are still not unique across users — don't rely on that in shared scenarios. The fake-data generator (`src/dev/fakeData.ts`) keeps its own decreasing-counter scheme for determinism.

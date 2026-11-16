@@ -566,7 +566,7 @@ export default function ListsScreen({ userName, lists, onSaveList, onUpdateList,
                       const listId = currentList.id;
                       setSelectedList(null); // fecha a lista já — saída manual não precisa do toast do efeito
                       try {
-                        await exitSharedList(ownerUid, listId);
+                        await exitSharedList(ownerUid, listId, userId!);
                       } catch (err: any) {
                         Alert.alert(t.common.error, err?.message ?? t.sharing.errorConnect);
                       }

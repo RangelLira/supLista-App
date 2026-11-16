@@ -4,13 +4,14 @@
 
 import firestore from '@react-native-firebase/firestore';
 import { ShoppingList } from '../types';
+import { ListPatch, isEmptyPatch, patchToUpdate, toSharedDocV2 } from './listPatch';
 
 // ===========================
 // COLEÇÕES
 // ===========================
 // users/{userId}
 // shares/{shareId} → { fromUid, toUid, displayName, createdAt }
-// sharedLists/{ownerUid}_{listId}
+// sharedListsV2/{ownerUid}_{listId}  (sharedLists = formato antigo, só p/ migração)
 
 // ===========================
 // USUÁRIOS
@@ -155,132 +156,126 @@ export const deleteShareConnection = async (shareId: string): Promise<void> => {
 };
 
 // ===========================
-// LISTAS COMPARTILHADAS
+// LISTAS COMPARTILHADAS — formato V2 (coleção sharedListsV2)
 // ===========================
+// Doc: { schema:2, id, name, ..., items: { "i<id>": item }, ownerUid, memberUids[] }
+// - items é MAPA (não array) → cada edição grava só os campos que mudaram
+//   (ver src/utils/listPatch.ts); o servidor mescla edições simultâneas.
+// - memberUids (array) em vez de sharedWithUid: hoje no máximo 1 pessoa
+//   (trava no cliente e nas rules), pronto para vários participantes sem
+//   outra quebra de formato. No app, `sharedWithUid` local = memberUids[0].
+// A coleção antiga `sharedLists` (array de itens, last-write-wins) é da versão
+// da Play Store até o vc18: as duas versões NÃO se enxergam de propósito —
+// escrever os dois formatos no mesmo doc corromperia a lista. O dono migra as
+// próprias listas ao abrir a versão nova (migrateLegacySharedList).
 
-/**
- * Só os campos que pertencem ao documento compartilhado. Whitelist explícita:
- * mantém fora campos locais (isSharedWithMe), o ownerUid vem sempre do parâmetro
- * de quem chama, e nada fica undefined (o Firestore rejeita undefined).
- */
-export const toSharedDoc = (list: ShoppingList) => ({
-  id: list.id,
-  name: list.name ?? '',
-  suppliers: list.suppliers ?? [],
-  items: (list.items ?? []).map(i => ({
-    id: i.id,
-    name: i.name ?? '',
-    quantity: i.quantity ?? 1,
-    unit: i.unit ?? null,
-    isChecked: i.isChecked ?? false,
-    price: i.price ?? null,
-    priceType: i.priceType ?? 'unit',
-  })),
-  createdAt: list.createdAt ?? new Date().toISOString(),
-  isCompleted: list.isCompleted ?? false,
-  isArchived: list.isArchived ?? false,
-  totalSpent: list.totalSpent ?? 0,
-  tag_name: list.tag_name ?? 'Geral',
-  notes: list.notes ?? null,
-  completedAt: list.completedAt ?? null,
-  sharedWithUid: list.sharedWithUid ?? null,
-});
+const SHARED_V2 = 'sharedListsV2';
+const SHARED_V1 = 'sharedLists';
+const docIdFor = (ownerUid: string, listId: number) => `${ownerUid}_${listId}`;
 
 export const shareList = async (list: ShoppingList, ownerUid: string, partnerUid: string): Promise<void> => {
-  await firestore()
-    .collection('sharedLists')
-    .doc(`${ownerUid}_${list.id}`)
-    .set({
-      ...toSharedDoc(list),
-      ownerUid,
-      sharedWithUid: partnerUid,
-      updatedAt: Date.now(),
-    }, { merge: true });
+  // set SEM merge: o doc passa a ser exatamente a lista local (recompartilhar
+  // não pode herdar itens velhos de um doc anterior).
+  await firestore().collection(SHARED_V2).doc(docIdFor(ownerUid, list.id)).set({
+    ...toSharedDocV2(list),
+    ownerUid,
+    memberUids: [partnerUid],
+    updatedAt: Date.now(),
+  });
 };
 
 export const unshareList = async (list: ShoppingList, ownerUid: string): Promise<void> => {
-  await firestore()
-    .collection('sharedLists')
-    .doc(`${ownerUid}_${list.id}`)
-    .update({
-      sharedWithUid: null,
-      updatedAt: Date.now(),
-    });
+  await firestore().collection(SHARED_V2).doc(docIdFor(ownerUid, list.id)).update({
+    memberUids: [],
+    updatedAt: Date.now(),
+  });
 };
 
-export const updateSharedList = async (list: ShoppingList, ownerUid: string): Promise<void> => {
-  await firestore()
-    .collection('sharedLists')
-    .doc(`${ownerUid}_${list.id}`)
-    .set({ ...toSharedDoc(list), ownerUid, updatedAt: Date.now() }, { merge: true });
+/** Grava só o que mudou (dono ou participante). */
+export const pushListPatch = async (ownerUid: string, listId: number, patch: ListPatch): Promise<void> => {
+  if (isEmptyPatch(patch)) return;
+  const fields = patchToUpdate(patch, firestore.FieldValue.delete());
+  if (Object.keys(fields).length === 0) return; // só mudou campo local
+  await firestore().collection(SHARED_V2).doc(docIdFor(ownerUid, listId)).update({
+    ...fields,
+    updatedAt: Date.now(),
+  });
 };
 
+export type SharedDocsCallback = (docs: any[], fromCache: boolean) => void;
+
+const listenSharedQuery = (
+  query: any,
+  tag: string,
+  onUpdate: SharedDocsCallback,
+  onError?: (error: unknown) => void,
+): (() => void) => query.onSnapshot(
+  (snap: any) => {
+    if (!snap) return;
+    onUpdate(snap.docs.map((d: any) => d.data()), !!snap.metadata?.fromCache);
+  },
+  (error: unknown) => {
+    console.warn(`[${tag}] falha na escuta (rede/permissão):`, error);
+    onError?.(error);
+  },
+);
+
+/** Listas que outros compartilharam comigo (docs crus — o App converte). */
 export const listenToSharedListsWithMe = (
   myUid: string,
-  onUpdate: (lists: ShoppingList[]) => void,
+  onUpdate: SharedDocsCallback,
   onError?: (error: unknown) => void,
-): (() => void) => {
-  return firestore()
-    .collection('sharedLists')
-    .where('sharedWithUid', '==', myUid)
-    .onSnapshot(
-      snap => {
-        if (!snap) return;
-        const lists = snap.docs.map(d => d.data() as ShoppingList);
-        onUpdate(lists);
-      },
-      error => {
-        console.warn('[listenToSharedListsWithMe] falha na escuta (rede/permissão):', error);
-        onError?.(error);
-      },
-    );
-};
+): (() => void) => listenSharedQuery(
+  firestore().collection(SHARED_V2).where('memberUids', 'array-contains', myUid),
+  'listenToSharedListsWithMe', onUpdate, onError,
+);
+
+/** Minhas listas no servidor (dono) — inclui as já descompartilhadas (memberUids vazio). */
+export const listenToMySharedLists = (
+  ownerUid: string,
+  onUpdate: SharedDocsCallback,
+  onError?: (error: unknown) => void,
+): (() => void) => listenSharedQuery(
+  firestore().collection(SHARED_V2).where('ownerUid', '==', ownerUid),
+  'listenToMySharedLists', onUpdate, onError,
+);
 
 /**
- * Sair de uma lista compartilhada comigo (receptor).
- * Remove sharedWithUid do documento mas não deleta — o dono continua com o item.
+ * Sair de uma lista compartilhada comigo (participante): tira só o meu uid de
+ * memberUids. O doc continua — o dono mantém a lista.
  */
-export const exitSharedList = async (ownerUid: string, listId: number): Promise<void> => {
-  await firestore()
-    .collection('sharedLists')
-    .doc(`${ownerUid}_${listId}`)
-    .update({
-      sharedWithUid: null,
-      updatedAt: Date.now(),
-    });
+export const exitSharedList = async (ownerUid: string, listId: number, myUid: string): Promise<void> => {
+  await firestore().collection(SHARED_V2).doc(docIdFor(ownerUid, listId)).update({
+    memberUids: firestore.FieldValue.arrayRemove(myUid),
+    updatedAt: Date.now(),
+  });
 };
 
 export const deleteSharedListDoc = async (ownerUid: string, listId: number): Promise<void> => {
-  await firestore().collection('sharedLists').doc(`${ownerUid}_${listId}`).delete();
+  await firestore().collection(SHARED_V2).doc(docIdFor(ownerUid, listId)).delete();
+};
+
+/**
+ * Migração V1 → V2 (dono): publica a lista local no formato novo e apaga o doc
+ * antigo — quem ainda está na versão antiga deixa de ver a lista até atualizar
+ * (decisão do Rangel, 2026-10-21). Apagar o V1 pode falhar se ele nem existir
+ * (as rules negam delete de doc inexistente) — ignorado.
+ */
+export const migrateLegacySharedList = async (list: ShoppingList, ownerUid: string): Promise<void> => {
+  if (!list.sharedWithUid) return;
+  await shareList(list, ownerUid, list.sharedWithUid);
+  await firestore().collection(SHARED_V1).doc(docIdFor(ownerUid, list.id)).delete().catch(() => {});
 };
 
 // ===========================
-// ESCUTA: MINHAS LISTAS COMPARTILHADAS (dono) — traz o documento inteiro
+// VERSÃO MÍNIMA (aviso "atualize o app")
 // ===========================
-// Corrigido: antes só repassava { id, sharedWithUid }, descartando qualquer
-// edição feita pelo receptor (itens, nome, notas). Agora traz o ShoppingList
-// completo, igual a listenToSharedListsWithMe, para que o dono também receba
-// em tempo real o que o parceiro alterou.
-
-export const listenToMySharedLists = (
-  ownerUid: string,
-  onUpdate: (lists: ShoppingList[]) => void,
-  onError?: (error: unknown) => void,
-): (() => void) => {
-  return firestore()
-    .collection('sharedLists')
-    .where('ownerUid', '==', ownerUid)
-    .onSnapshot(
-      snap => {
-        if (!snap) return;
-        const lists = snap.docs.map(d => d.data() as ShoppingList);
-        onUpdate(lists);
-      },
-      error => {
-        console.warn('[listenToMySharedLists] falha na escuta (rede/permissão):', error);
-        onError?.(error);
-      },
-    );
+// config/app → { minVersionCode: number }. Editado à mão no Firebase Console
+// quando uma mudança de formato exigir que todos atualizem. Leitura pública.
+export const getMinVersionCode = async (): Promise<number | null> => {
+  const doc = await firestore().collection('config').doc('app').get();
+  const v = (doc.data() as any)?.minVersionCode;
+  return typeof v === 'number' ? v : null;
 };
 
 // ===========================
@@ -419,71 +414,56 @@ export const rejectShareRequest = async (requestId: string): Promise<void> => {
 // ===========================
 
 /**
- * Ao desconectar de um parceiro, zera sharedWithUid em todos os documentos
- * compartilhados entre os dois (nos dois sentidos), sem deletá-los.
- * O dono mantém o item; o receptor deixa de vê-lo pelo listener.
+ * Ao desconectar de um parceiro, desfaz todo compartilhamento entre os dois
+ * (nos dois sentidos), sem apagar docs: nas minhas listas, tira o parceiro de
+ * memberUids; nas listas dele, me tiro. Cada um mantém as listas que é dono.
  */
 export const cleanupSharedDocsOnDisconnect = async (
   myUid: string,
   partnerUid: string,
 ): Promise<void> => {
   const db = firestore();
-  const nullify = { sharedWithUid: null, updatedAt: Date.now() };
-
+  const col = db.collection(SHARED_V2);
   // Consultas de campo único + filtro no cliente — evita índice composto e
-  // respeita as regras (ownerUid==me OU sharedWithUid==me sempre são legíveis).
+  // respeita as regras (dono OU participante sempre lê).
   const [owned, sharedWithMe] = await Promise.all([
-    db.collection('sharedLists').where('ownerUid', '==', myUid).get(),
-    db.collection('sharedLists').where('sharedWithUid', '==', myUid).get(),
+    col.where('ownerUid', '==', myUid).get(),
+    col.where('memberUids', 'array-contains', myUid).get(),
   ]);
 
-  const docs = [
-    ...owned.docs.filter(d => (d.data() as any).sharedWithUid === partnerUid),
-    ...sharedWithMe.docs.filter(d => (d.data() as any).ownerUid === partnerUid),
-  ];
-  if (docs.length === 0) return;
-
-  const seen = new Set<string>();
   const batch = db.batch();
-  for (const d of docs) {
-    if (seen.has(d.ref.path)) continue;
-    seen.add(d.ref.path);
-    batch.update(d.ref, nullify);
-  }
-  await batch.commit();
+  let n = 0;
+  owned.docs
+    .filter(d => ((d.data() as any).memberUids ?? []).includes(partnerUid))
+    .forEach(d => { batch.update(d.ref, { memberUids: firestore.FieldValue.arrayRemove(partnerUid), updatedAt: Date.now() }); n++; });
+  sharedWithMe.docs
+    .filter(d => (d.data() as any).ownerUid === partnerUid)
+    .forEach(d => { batch.update(d.ref, { memberUids: firestore.FieldValue.arrayRemove(myUid), updatedAt: Date.now() }); n++; });
+  if (n > 0) await batch.commit();
 };
 
 /**
  * Desativar o compartilhamento por completo (regra de ouro).
- * - Todas as listas que EU sou dono: sharedWithUid → null (somem para os parceiros).
- * - Todas as listas compartilhadas COMIGO: sharedWithUid → null (saio de cada uma).
+ * - Todas as listas que EU sou dono: memberUids → [] (somem para os parceiros).
+ * - Todas as listas compartilhadas COMIGO: me tiro de memberUids.
  * Nada é deletado; o dono mantém a própria lista. Ao reativar, os compartilhamentos
  * de lista NÃO voltam sozinhos — precisam ser refeitos um a um.
  * Lança em caso de falha (ex.: offline) para que a UI não desative sem revogar.
  */
 export const disableAllSharing = async (myUid: string): Promise<void> => {
   const db = firestore();
-  const nullify = { sharedWithUid: null, updatedAt: Date.now() };
-
+  const col = db.collection(SHARED_V2);
   const [owned, sharedWithMe] = await Promise.all([
-    db.collection('sharedLists').where('ownerUid', '==', myUid).get(),
-    db.collection('sharedLists').where('sharedWithUid', '==', myUid).get(),
+    col.where('ownerUid', '==', myUid).get(),
+    col.where('memberUids', 'array-contains', myUid).get(),
   ]);
 
-  const docs = [
-    ...owned.docs.filter(d => (d.data() as any).sharedWithUid != null),
-    ...sharedWithMe.docs,
-  ];
-  if (docs.length === 0) return;
-
-  // Deduplica por caminho (uma lista que eu compartilho comigo mesmo é impossível,
-  // mas mantém a garantia caso as duas queries retornem o mesmo doc).
-  const seen = new Set<string>();
   const batch = db.batch();
-  for (const d of docs) {
-    if (seen.has(d.ref.path)) continue;
-    seen.add(d.ref.path);
-    batch.update(d.ref, nullify);
-  }
-  await batch.commit();
+  let n = 0;
+  owned.docs
+    .filter(d => ((d.data() as any).memberUids ?? []).length > 0)
+    .forEach(d => { batch.update(d.ref, { memberUids: [], updatedAt: Date.now() }); n++; });
+  sharedWithMe.docs
+    .forEach(d => { batch.update(d.ref, { memberUids: firestore.FieldValue.arrayRemove(myUid), updatedAt: Date.now() }); n++; });
+  if (n > 0) await batch.commit();
 };

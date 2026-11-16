@@ -1116,8 +1116,24 @@ export function ShoppingListScreen({ list, onBack, onUpdate, allLists = [], onNa
     onUpdate({ ...list, items: [...items, ...list.items] });
   };
 
+  // Só os campos que o usuário de fato mudou no modal (comparando com o item
+  // como estava ao ABRIR) — o resto vem da versão atual. Senão, salvar a edição
+  // reverteria o que o parceiro mudou nesse item enquanto o modal estava aberto
+  // (ex.: marcou o item, corrigiu o preço).
   const updateItem = (item: ListItem) => {
-    onUpdate({ ...list, items: list.items.map(i => i.id === item.id ? item : i) });
+    const opened = editingItem;
+    const fields = ['name', 'quantity', 'unit', 'price', 'priceType'] as const;
+    onUpdate({
+      ...list,
+      items: list.items.map(i => {
+        if (i.id !== item.id) return i;
+        const edited: ListItem = { ...i };
+        for (const f of fields) {
+          if (!opened || item[f] !== opened[f]) (edited as any)[f] = item[f];
+        }
+        return edited;
+      }),
+    });
   };
 
   const removeItem = (itemId: number) => {

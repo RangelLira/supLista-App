@@ -69,7 +69,7 @@ jest.mock('@react-native-firebase/firestore', () => {
       set: jest.fn(), update: jest.fn(), delete: jest.fn(),
     }),
   );
-  firestoreMock.FieldValue = { serverTimestamp: jest.fn(), delete: jest.fn() };
+  firestoreMock.FieldValue = { serverTimestamp: jest.fn(), delete: jest.fn(), arrayRemove: jest.fn() };
   return { __esModule: true, default: firestoreMock };
 });
 

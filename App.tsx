@@ -5,7 +5,9 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Alert,
   BackHandler,
+  Linking,
   SafeAreaView,
   StatusBar,
   StyleSheet,
@@ -23,10 +25,12 @@ import SettingsScreen from './src/screens/SettingsScreen';
 import ArchiveScreen from './src/screens/ArchiveScreen';
 import { ScreenName, ShoppingList } from './src/types';
 import { loadLists, loadSettings, purgeLegacyCatalog, saveLists } from './src/utils/storage';
+import DeviceInfo from 'react-native-device-info';
 import {
   listenToSharedListsWithMe, listenToMySharedLists,
-  updateSharedList, deleteSharedListDoc,
+  pushListPatch, deleteSharedListDoc, migrateLegacySharedList, getMinVersionCode,
 } from './src/utils/firestore';
+import { ListPatch, applyPatch, diffList, isEmptyPatch, listFromSharedDoc } from './src/utils/listPatch';
 import { initDevLog, logEvent } from './src/dev/devLog';
 
 function AppContent() {
@@ -38,44 +42,24 @@ function AppContent() {
   // ===========================
   // HELPERS DE SYNC — COMPARTILHAMENTO
   // ===========================
-  // Um timer de push por lista: edições rápidas (marcar vários itens, digitar
-  // notas) viram UMA escrita no Firestore ~700ms após a última. O estado local
-  // já foi pro AsyncStorage na hora; só a propagação pro parceiro é adiada.
-  const syncTimersRef = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
-  useEffect(() => () => {
-    Object.values(syncTimersRef.current).forEach(clearTimeout);
-  }, []);
+  // Cada edição vira um patch (só o que mudou — src/utils/listPatch.ts) gravado
+  // NA HORA por campo no Firestore. Sem debounce: o SDK aplica a escrita no
+  // cache local imediatamente (inclusive offline), então todo snapshot que
+  // chega já contém as nossas edições pendentes — nada é sobrescrito. Antes, o
+  // push da lista inteira com debounce de 700ms deixava um snapshot do
+  // parceiro apagar a edição local ainda não enviada.
+  const isSharedList = (l: ShoppingList) =>
+    (l.isSharedWithMe && !!l.ownerUid) || (!l.isSharedWithMe && !!l.sharedWithUid);
 
-  const syncSharedList = (list: ShoppingList) => {
-    if (!userId) return;
-    const isShared = (l: ShoppingList) =>
-      (l.isSharedWithMe && !!l.ownerUid) || (!l.isSharedWithMe && !!l.sharedWithUid);
-    if (!isShared(list)) return;
-
-    const id = list.id;
-    if (syncTimersRef.current[id]) clearTimeout(syncTimersRef.current[id]);
-    syncTimersRef.current[id] = setTimeout(async () => {
-      delete syncTimersRef.current[id];
-      // Sempre a versão mais recente — se a lista foi editada de novo, excluída
-      // ou deixou de ser compartilhada nesses 700ms, o push reflete isso.
-      const live = listsRef.current.find(l => l.id === id);
-      if (!live || !isShared(live)) return;
-      const asReceiver = !!(live.isSharedWithMe && live.ownerUid);
-      try {
-        await updateSharedList(live, asReceiver ? live.ownerUid! : userId);
-        logEvent('SYNC', 'push', { id, via: asReceiver ? 'receptor' : 'dono' });
-      } catch (err) {
-        console.warn('[syncSharedList] falha ao sincronizar lista compartilhada:', err);
+  const pushPatch = (list: ShoppingList, patch: ListPatch) => {
+    if (!userId || !isSharedList(list) || isEmptyPatch(patch)) return;
+    const asReceiver = !!list.isSharedWithMe;
+    pushListPatch(asReceiver ? list.ownerUid! : userId, list.id, patch)
+      .then(() => logEvent('SYNC', 'push', { id: list.id, via: asReceiver ? 'receptor' : 'dono' }))
+      .catch(err => {
+        console.warn('[pushPatch] falha ao sincronizar lista compartilhada:', err);
         showToast(t.toast.syncError);
-      }
-    }, 700);
-  };
-
-  const cancelPendingSync = (id: number) => {
-    if (syncTimersRef.current[id]) {
-      clearTimeout(syncTimersRef.current[id]);
-      delete syncTimersRef.current[id];
-    }
+      });
   };
 
   const removeSharedList = async (list: ShoppingList) => {
@@ -136,27 +120,49 @@ function AppContent() {
   }, [lists]);
 
   // ===========================
+  // VERSÃO MÍNIMA — aviso "atualize o app" (config/app.minVersionCode no Firestore)
+  // ===========================
+  useEffect(() => {
+    getMinVersionCode().then(min => {
+      const current = Number(DeviceInfo.getBuildNumber());
+      if (min == null || !(current < min)) return;
+      logEvent('APP', 'versão abaixo da mínima', { current, min });
+      Alert.alert(t.toast.updateTitle, t.toast.updateMsg, [
+        { text: t.toast.updateLater, style: 'cancel' },
+        { text: t.toast.updateBtn, onPress: () => {
+          Linking.openURL('market://details?id=com.contestsoftware.suplista').catch(() =>
+            Linking.openURL('https://play.google.com/store/apps/details?id=com.contestsoftware.suplista'));
+        } },
+      ]);
+    }).catch(() => {}); // offline/sem rede: não incomoda
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ===========================
   // LISTENERS: ITENS COMPARTILHADOS COMIGO
   // ===========================
+  const migratedRef = useRef(new Set<number>());
   useEffect(() => {
     if (!userId || !sharingEnabled) return;
 
-    // Listas que outros compartilharam comigo — traz o documento inteiro do Firestore
+    // Listas que outros compartilharam comigo (formato V2). A ordem dos itens
+    // segue a cópia local — a lista não "pula" a cada snapshot.
     const unsubLists = listenToSharedListsWithMe(
       userId,
-      (sharedLists) => {
-        logEvent('SYNC', 'snapshot: compartilhadas comigo', { docs: sharedLists.length });
+      (docs) => {
+        logEvent('SYNC', 'snapshot: compartilhadas comigo', { docs: docs.length });
         setLists(current => {
           const mine = current.filter(l => !l.isSharedWithMe);
-          const merged = sharedLists.map(incoming => {
-            // Preserva estado local de conclusão que ainda não sincronizou com o Firestore.
+          const merged = docs.map(d => {
             const local = current.find(
-              l => l.isSharedWithMe && l.id === incoming.id && l.ownerUid === incoming.ownerUid,
+              l => l.isSharedWithMe && l.id === d.id && l.ownerUid === d.ownerUid,
             );
-            if (local?.isCompleted && !incoming.isCompleted) {
-              return { ...incoming, isSharedWithMe: true as const, isCompleted: true };
-            }
-            return { ...incoming, isSharedWithMe: true as const };
+            return {
+              ...listFromSharedDoc(d, local?.items),
+              ownerUid: d.ownerUid as string,
+              sharedWithUid: userId,
+              isSharedWithMe: true as const,
+            };
           });
           return [...mine, ...merged];
         });
@@ -164,25 +170,43 @@ function AppContent() {
       () => showToast(t.toast.syncError),
     );
 
-    // Minhas listas compartilhadas (dono) — traz o documento inteiro, para receber
-    // em tempo real edições feitas pelo parceiro (itens, nome, notas), não só sharedWithUid.
+    // Minhas listas no servidor (dono) — recebe em tempo real o que o parceiro
+    // alterou. Doc com memberUids vazio = lista que deixou de ser compartilhada
+    // (descompartilhei, ou o parceiro saiu): só zera o vínculo local, NUNCA
+    // aplica o conteúdo — ele parou de ser atualizado e reverteria edições
+    // feitas depois.
     const unsubMyLists = listenToMySharedLists(
       userId,
-      (sharedLists) => {
-        logEvent('SYNC', 'snapshot: minhas compartilhadas', { docs: sharedLists.length });
-        setLists(current => {
-          const updated = current.map(l => {
-            if (l.isSharedWithMe) return l; // essas vêm do outro listener
-            const incoming = sharedLists.find(s => s.id === l.id);
-            if (!incoming) return l;
-            // Preserva estado local de conclusão que ainda não sincronizou com o Firestore.
-            if (l.isCompleted && !incoming.isCompleted) {
-              return { ...incoming, isSharedWithMe: false as const, isCompleted: true };
-            }
-            return { ...incoming, isSharedWithMe: false as const };
+      (docs, fromCache) => {
+        logEvent('SYNC', 'snapshot: minhas compartilhadas', { docs: docs.length, fromCache });
+        setLists(current => current.map(l => {
+          if (l.isSharedWithMe) return l; // essas vêm do outro listener
+          const d = docs.find(x => x.id === l.id);
+          if (!d) return l;
+          const partner: string | null = d.memberUids?.[0] ?? null;
+          if (!partner) return l.sharedWithUid ? { ...l, sharedWithUid: null } : l;
+          return {
+            ...l,
+            ...listFromSharedDoc(d, l.items),
+            sharedWithUid: partner,
+            isSharedWithMe: false as const,
+          };
+        }));
+
+        // Migração V1 → V2: lista minha compartilhada (no formato antigo) que
+        // ainda não existe no V2. Só com dado confirmado pelo servidor — um
+        // snapshot de cache vazio não prova que o doc não existe.
+        if (fromCache) return;
+        const known = new Set(docs.map(d => d.id));
+        listsRef.current
+          .filter(l => !l.isSharedWithMe && l.sharedWithUid && !l.isArchived
+            && !known.has(l.id) && !migratedRef.current.has(l.id))
+          .forEach(l => {
+            migratedRef.current.add(l.id);
+            migrateLegacySharedList(l, userId)
+              .then(() => logEvent('SYNC', 'migrou V1→V2', { id: l.id }))
+              .catch(err => console.warn('[migrateLegacySharedList] falha:', err));
           });
-          return updated;
-        });
       },
       () => showToast(t.toast.syncError),
     );
@@ -278,29 +302,32 @@ function AppContent() {
     logEvent('LIST', 'criar', { id: list.id, nome: list.name, tag: list.tag_name });
   };
 
+  // A tela manda a lista inteira editada; aqui vira patch contra a versão que
+  // ELA enxergava (`lists` deste render — o mesmo que gerou a prop da tela) e
+  // o patch é aplicado sobre o estado ATUAL. Assim, se um snapshot do parceiro
+  // chegou no meio, a edição local não desfaz o que ele fez.
   const handleUpdateList = async (list: ShoppingList) => {
-    const prev = lists.find(l => l.id === list.id);
-    let stamped = list;
-    if (list.isCompleted && !prev?.isCompleted) {
-      stamped = { ...list, completedAt: new Date().toISOString() };
-    } else if (!list.isCompleted && prev?.isCompleted) {
-      stamped = { ...list, completedAt: null };
+    const base = lists.find(l => l.id === list.id);
+    if (!base) return;
+    const patch = diffList(base, list);
+    // Único lugar que carimba/limpa completedAt (na virada de isCompleted).
+    if (patch.meta.isCompleted !== undefined) {
+      patch.meta.completedAt = patch.meta.isCompleted ? new Date().toISOString() : null;
     }
-    setLists(lists.map(l => l.id === list.id ? stamped : l));
-    logEvent('LIST', 'update', prev ? {
+    if (isEmptyPatch(patch)) return;
+    setLists(current => current.map(l => (l.id === list.id ? applyPatch(l, patch) : l)));
+    logEvent('LIST', 'update', {
       id: list.id,
-      itens: prev.items.length === list.items.length ? list.items.length : `${prev.items.length}->${list.items.length}`,
-      marcados: `${prev.items.filter(i => i.isChecked).length}/${list.items.length}`,
-      ...(prev.name !== list.name ? { nome: `"${prev.name}"->"${list.name}"` } : {}),
-      ...(prev.isCompleted !== list.isCompleted ? { concluida: list.isCompleted } : {}),
-      ...((prev.notes ?? '') !== (list.notes ?? '') ? { notas: (list.notes ?? '').length } : {}),
-    } : { id: list.id, semPrev: true });
-    syncSharedList(stamped);
+      ...(patch.added.length ? { novos: patch.added.length } : {}),
+      ...(Object.keys(patch.changed).length ? { alterados: Object.keys(patch.changed).length } : {}),
+      ...(patch.removed.length ? { removidos: patch.removed.length } : {}),
+      ...(Object.keys(patch.meta).length ? { campos: Object.keys(patch.meta).join(',') } : {}),
+    });
+    pushPatch(base, patch);
   };
 
   const handleDeleteList = async (id: number) => {
     const list = lists.find(l => l.id === id);
-    cancelPendingSync(id); // não deixa um push pendente recriar o doc após o delete
     setLists(lists.filter(l => l.id !== id));
     logEvent('LIST', 'excluir', { id, nome: list?.name, itens: list?.items.length });
     if (list) await removeSharedList(list);
@@ -311,7 +338,6 @@ function AppContent() {
   const handleArchiveList = async (id: number) => {
     const list = lists.find(l => l.id === id);
     if (!list || !list.isCompleted || list.isSharedWithMe) return;
-    cancelPendingSync(id);
     setLists(lists.map(l => l.id === id
       ? { ...l, isArchived: true, archivedAt: new Date().toISOString(), sharedWithUid: null }
       : l));
