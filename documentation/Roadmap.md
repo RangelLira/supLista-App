@@ -28,7 +28,9 @@ funcionar, repetir aqui.
 2. ⬜ **Fase C (#14) — Ordenação + modo "Personalizado" (arrastar)**: A→Z,
    Z→A, preço ↑/↓, mais recentes, personalizado. Proposta: o modo é
    preferência do aparelho; a ordem personalizada é dado da lista
-   (sincroniza). Gesto longo entra em "reorganizar". Decisões pendentes:
+   (sincroniza). Gesto longo entra em "reorganizar". (O relato de "item
+   novo cai lá embaixo" foi encerrado em 2026-12-02: o item novo já entra
+   no topo e a rolagem está ok.) Decisões pendentes:
    preço unitário ou total da linha? itens sem preço/tarefas no fim?
    marcados descem? modo por pessoa ou por lista? Arrastar exige libs novas
    (`react-native-gesture-handler`, `reanimated`, `draggable-flatlist`) —
@@ -36,9 +38,15 @@ funcionar, repetir aqui.
 3. ⬜ **Fase D (#15) — Vários participantes por lista**: `memberUids` com
    mais de um, regras, tela de compartilhar com seleção múltipla, mostrar
    participantes. Limite de pessoas: **A DEFINIR** (sugestão: 5). Depende da Fase B.
-4. ⬜ **Ícone novo (#18)** — adaptativo + monocromático (Android 13+);
+4. ⬜ **Rotação de tela e acessibilidade (fonte grande)** (branch própria)
+   — relatos de 2026-12-02: com a fonte grande do sistema, partes da
+   interface quebram; com a tela girada, o layout fica um caos (o app
+   aceita paisagem sem layout para ela). Hoje nada limita a escala da
+   fonte. A decidir com o Rangel: limite de escala por componente,
+   rolagem onde faltar, layout em paisagem ou travar em retrato.
+5. ⬜ **Ícone novo (#18)** — adaptativo + monocromático (Android 13+);
    atualizar `logo/icone-512.png` e o feature graphic. Arte = decisão do Rangel.
-5. ⬜ **Publicação** — teste fechado com 12+ testadores por 14 dias, ficha
+6. ⬜ **Publicação** — teste fechado com 12+ testadores por 14 dias, ficha
    (categoria, classificação, Data safety), Play App Signing: cadastrar o
    SHA-1/256 da Play no Firebase.
 
