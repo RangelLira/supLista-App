@@ -1,6 +1,6 @@
 # supLista
 
-Aplicativo de **listas de compras e tarefas** para Android e iOS. Simples, rápido,
+Lista de mercado digital (compras e tarefas na mesma lista) para **Android**. Simples, rápido,
 sem anúncios, sem rastreamento e de código aberto.
 
 Feito com React Native. As listas ficam no seu aparelho; o compartilhamento em
@@ -10,13 +10,15 @@ tempo real com outra pessoa é **opcional** e usa Firebase.
 - **Política de Privacidade:** https://rangellira.github.io/supLista-App/privacy.html
 - **Desenvolvido por:** Contest Software · contato.contestsoftware@gmail.com
 
-> **Status:** em preparação para o primeiro lançamento na Google Play.
+> **Status:** em teste fechado na Google Play, ainda não publicado.
 
 ---
 
 ## Funcionalidades
 
-- Listas de **compras** (com quantidade, unidade e preço opcional por item) e de **tarefas**
+- Itens de **compra** (quantidade, unidade e preço opcional) e **tarefas** na mesma lista
+- **Total** do que já foi pego, numa barra fixa
+- **Arquivo** de listas concluídas, para reaproveitar itens
 - Marcar itens, concluir e reabrir listas
 - Anotações em texto livre por lista
 - Renomear listas, reordenação estável (listas concluídas não "pulam" de lugar)
@@ -38,7 +40,7 @@ Não tem: backup em nuvem, notificações, conta obrigatória, anúncios, teleme
 | Framework | React Native 0.80 (nova arquitetura), React 19, TypeScript |
 | Estado | Nenhuma biblioteca externa — `App.tsx` é a fonte única da verdade |
 | Persistência local | `@react-native-async-storage/async-storage` |
-| Compartilhamento | Firebase Authentication (anônimo + Google) e Cloud Firestore |
+| Compartilhamento | Firebase Authentication (Google) e Cloud Firestore |
 | Navegação | Manual (sem biblioteca de navegação) |
 
 ---
@@ -49,7 +51,7 @@ Não tem: backup em nuvem, notificações, conta obrigatória, anúncios, teleme
 
 - Node.js ≥ 18
 - Ambiente React Native configurado ([guia oficial](https://reactnative.dev/docs/set-up-your-environment))
-- Android: JDK 17 + Android SDK. iOS: macOS + Xcode + CocoaPods
+- JDK 17 + Android SDK
 
 ### Passos
 
@@ -58,9 +60,8 @@ Não tem: backup em nuvem, notificações, conta obrigatória, anúncios, teleme
 npm install
 
 # 2. Configurar o Firebase (necessário para login e compartilhamento)
-#    Crie um projeto no Firebase, registre um app Android e um iOS, e coloque:
+#    Crie um projeto no Firebase, registre um app Android e coloque:
 #      android/app/google-services.json
-#      ios/<pasta do app>/GoogleService-Info.plist
 #    Ajuste o webClientId em src/contexts/FirebaseContext.tsx com o OAuth
 #    web client do seu projeto. Publique as regras de firestore.rules.
 #    (O app abre sem isso; só o login/compartilhamento fica indisponível.)
@@ -70,8 +71,6 @@ npm start
 
 # 4. Em outro terminal
 npm run android
-# ou
-npm run ios
 ```
 
 ### Windows
@@ -86,13 +85,6 @@ adb shell am start -n com.contestsoftware.suplista/com.contestsoftware.suplista.
 adb reverse tcp:8081 tcp:8081
 ```
 
-### iOS — primeira execução
-
-```bash
-bundle install
-bundle exec pod install
-```
-
 ---
 
 ## Scripts
@@ -100,7 +92,6 @@ bundle exec pod install
 ```bash
 npm start          # Metro bundler
 npm run android    # build + instalar no Android
-npm run ios        # build + instalar no iOS
 npm run lint       # ESLint
 npm test           # Jest
 ```
@@ -123,7 +114,7 @@ firestore.rules          Regras de segurança do Cloud Firestore
 docs/                    Site estático (GitHub Pages): política de privacidade
 ```
 
-Detalhes de arquitetura para quem for mexer no código estão em [`CLAUDE.md`](CLAUDE.md).
+Documentação completa (produto, fluxos, visual, arquitetura, dados, decisões) em [`documentation/`](documentation/).
 
 ---
 
@@ -132,8 +123,8 @@ Detalhes de arquitetura para quem for mexer no código estão em [`CLAUDE.md`](C
 O supLista trata o mínimo de dados possível. Um resumo:
 
 - Suas listas ficam **no aparelho**. Só vão para a internet as listas que **você** compartilha.
-- A conta é anônima por padrão. O login com Google é opcional e serve para te
-  identificar para quem você compartilha listas.
+- Não precisa de conta para usar. O login com Google só é pedido para
+  compartilhar listas e serve para te identificar para quem recebe.
 - Sem anúncios, sem identificadores de publicidade, sem telemetria.
 
 Texto completo: **https://rangellira.github.io/supLista-App/privacy.html**

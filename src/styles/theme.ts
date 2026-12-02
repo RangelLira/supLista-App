@@ -2,9 +2,9 @@
 // TEMA E CORES GLOBAIS
 // ===========================
 
-import { Platform, StatusBar, StyleSheet } from 'react-native';
+import { StatusBar, StyleSheet } from 'react-native';
 
-export const HEADER_TOP_PADDING = (Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 44) + 22;
+export const HEADER_TOP_PADDING = (StatusBar.currentHeight || 24) + 22;
 
 // ===========================
 // PALETA ESCURA (padrão)

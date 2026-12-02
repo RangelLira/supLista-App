@@ -38,13 +38,7 @@ function createStyles(c: typeof darkColors) {
       alignItems: 'center',
       borderWidth: 1,
       borderColor: c.border,
-      // Android shadow
       elevation: 10,
-      // iOS shadow
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.35,
-      shadowRadius: 8,
       zIndex: 9999,
     },
     message: {
