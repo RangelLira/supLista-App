@@ -51,9 +51,6 @@ funcionar, repetir aqui.
 
 ## Ideias (não priorizadas)
 
-- **Backup / exportação das listas (#9)** — não existe hoje. O Rangel citou
-  "backup e sincronização" como recursos do app (2026-12-02): definir se é
-  backup na conta Google, exportar arquivo ou outra coisa. **A DEFINIR.**
 - **Acesso pelo navegador (estilo WhatsApp Web)** — expansão futura citada
   pelo Rangel (2026-12-02); exigiria versão web e, provavelmente, backend/API. **A DEFINIR.**
 - **Repensar o arquivamento (#17)** — hoje "mal aproveitado, pouco

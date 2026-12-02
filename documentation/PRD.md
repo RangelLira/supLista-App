@@ -17,8 +17,11 @@ a mesma compra). O ponto forte do app é a **lista de mercado**.
 
 - Gratuito, sem anúncios, sem compras no app, código aberto (MIT).
 - Sem telemetria, sem identificadores de publicidade, sem venda ou repasse de dados.
-- As listas ficam **no aparelho**. Só vai para a nuvem a lista que o usuário
-  escolhe compartilhar.
+- **Usar o app não exige conta.** Dá para abrir, criar e usar listas sem
+  nenhum login (no onboarding, quem pula o Google só informa um nome). A
+  conta Google serve **apenas** para compartilhar listas.
+- As listas ficam **no aparelho**, 100% locais, sem backup (D-020). Só vai
+  para a nuvem a lista que o usuário escolhe compartilhar.
 - O usuário tem controle real de "esquecer": excluir é definitivo, sem
   retenção em lugar nenhum (D-006).
 
@@ -79,7 +82,7 @@ a mesma compra). O ponto forte do app é a **lista de mercado**.
   tempo; a edição de um aparece no outro em tempo real e funciona offline
   (sincroniza quando volta a rede).
 - **Regras de negócio:**
-  - Exige **conta Google** (sem login anônimo, D-008).
+  - Compartilhar exige **conta Google** (D-008). O resto do app funciona sem conta.
   - Um usuário pode ter vários parceiros; cada lista tem **um** participante
     por vez (vários participantes = Fase D do Roadmap).
   - Quem recebe é **colaborador**: edita tudo, mas não exclui a lista.
@@ -105,12 +108,12 @@ a mesma compra). O ponto forte do app é a **lista de mercado**.
 | Não terá | Até quando | Motivo |
 |---|---|---|
 | Anúncios, compras no app, telemetria | nunca | Princípio do produto |
-| Login anônimo | nunca | D-008: compartilhar exige identificar a pessoa pela conta Google |
+| Conta anônima do Firebase para compartilhar | nunca | D-008: compartilhar exige identificar a pessoa pela conta Google (usar o app sem conta continua possível) |
 | Catálogo de itens que sobrevive à exclusão das listas | nunca | D-009: o usuário precisa conseguir "esquecer" um item de verdade |
 | Tipo de lista (compras × tarefas) | nunca | D-005: Tarefa é uma unidade de item |
 | Versão iOS (App Store) | nunca | D-019: Android exclusivo — sem investimento para abrir e manter iOS |
 | Notificações, eventos, rotinas | nunca | Removidos na criação do app; não reintroduzir pela metade |
-| Backup / exportação das listas | **A DEFINIR** | Não existe hoje (perder o aparelho perde as listas, aviso nos Termos). O Rangel citou backup como recurso do app em 2026-12-02 — ver Roadmap |
+| Backup / exportação / sincronização das próprias listas | nunca (decisão para o lançamento) | D-020: listas 100% locais; reduz trabalho e facilita a entrega. Perder o aparelho perde as listas (aviso nos Termos) |
 | Vários participantes por lista | nesta versão | Fase D do Roadmap |
 
 ## Monetização e publicação

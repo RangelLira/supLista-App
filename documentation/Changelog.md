@@ -15,6 +15,7 @@ Categorias: Adicionado · Alterado · Corrigido · Removido
   `@react-native-community/cli-platform-ios` e o código só de iOS.
 
 ### Alterado
+- Backup fica fora de vez: listas 100% locais (D-020).
 - Documentação migrada para o padrão `documentation/` (o `CLAUDE.md`
   antigo está em `documentation/archive/`).
 - Pasta local renomeada de `supList/` para `supLista-App/` (o repositório

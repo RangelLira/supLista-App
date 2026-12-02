@@ -71,6 +71,10 @@ D-001 a D-018 migradas em 2026-12-02 do PROJECT.md e do CLAUDE.md antigo
 - **Motivo:** o onboarding prometia "compartilhamento requer conta Google",
   mas o código deixava compartilhar anonimamente. O Rangel escolheu alinhar
   o código à promessa.
+- **Esclarecimento (2026-12-02):** "login anônimo" era a conta anônima
+  invisível que o Firebase criava para compartilhar. **Usar o app sem conta
+  nunca deixou de funcionar:** listas locais não exigem login; quem pula o
+  Google no onboarding informa só um nome.
 
 ## D-009 — Catálogo de itens removido
 
@@ -147,7 +151,7 @@ D-001 a D-018 migradas em 2026-12-02 do PROJECT.md e do CLAUDE.md antigo
 ## D-017 — Sem backup, notificações, eventos e rotinas
 
 - **Data:** 2026-09-04
-- **Status:** ✅ Vigente (backup: ver Roadmap, ideia #9)
+- **Status:** ✅ Vigente (backup confirmado fora em D-020)
 - **Decisão:** essas funções vieram do app de origem e foram removidas por
   inteiro, junto com `react-native-fs` e `@notifee/react-native`.
 - **Consequências:** não reintroduzir pela metade sem decisão de produto.
@@ -171,3 +175,17 @@ D-001 a D-018 migradas em 2026-12-02 do PROJECT.md e do CLAUDE.md antigo
 - **Motivo:** decisão do Rangel para os 4 apps do portfólio: iOS é caro
   (Mac, conta da Apple, aparelhos) e não há investimento para abrir nem
   manter o desenvolvimento.
+
+## D-020 — Listas 100% locais, sem backup
+
+- **Data:** 2026-12-02
+- **Status:** ✅ Vigente
+- **Decisão:** o supLista é lançado com as listas **100% locais**. Não haverá
+  backup, exportação nem sincronização das próprias listas entre aparelhos.
+  A única coisa que vai para a nuvem é a lista compartilhada (D-015).
+- **Alternativas consideradas:** backup na conta Google ou exportar arquivo
+  (era ideia futura, #9 do PROJECT.md).
+- **Motivo:** decisão do Rangel: reduz trabalho e facilita a entrega dos 4
+  apps do portfólio, que não têm financiamento.
+- **Consequências:** perder ou trocar de aparelho perde as listas (já
+  avisado nos Termos de Uso).
