@@ -9,11 +9,10 @@ import {
   Linking,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Text, TextInput } from '../components/AppText';
 import Svg, { Path } from 'react-native-svg';
 import DeviceInfo from 'react-native-device-info';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -320,6 +319,7 @@ export default function SettingsScreen({ onChangeUserName, onGoHome, onOpenArchi
                 { value: 'vermelho' as AccentColor, label: t.settings.accentVermelho },
                 { value: 'azul' as AccentColor, label: t.settings.accentAzul },
                 { value: 'verde' as AccentColor, label: t.settings.accentVerde },
+                { value: 'grafite' as AccentColor, label: t.settings.accentGrafite },
               ]).map(opt => (
                 <TouchableOpacity
                   key={opt.value}

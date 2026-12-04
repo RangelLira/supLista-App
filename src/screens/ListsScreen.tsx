@@ -11,10 +11,10 @@ import {
   Easing,
   FlatList,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Text } from '../components/AppText';
 import ShareModal from '../components/ShareModal';
 import SwipeRow from '../components/SwipeRow';
 import { CreateListForm, ShoppingListScreen } from '../components/ShoppingList';

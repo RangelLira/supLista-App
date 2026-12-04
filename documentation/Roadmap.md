@@ -8,11 +8,11 @@ Numeração (#) herdada do PROJECT.md (documentation/archive/), para rastrear.
 
 ## Estado atual
 
-02/12/2026 — versão **1.1.0 (versionCode 18)** no **teste fechado** da
-Play Store, que não reuniu testadores nem feedback (só ~4 pessoas). Nunca
-foi para produção. Na `main`, ainda sem versão nova: Fase A (formulário não
-zera no sync, total fixo no topo, sem botão Excluir) e Fase B
-(sincronização por patch, `sharedListsV2`, aviso de versão mínima).
+04/12/2026 — versão **1.2.0 (versionCode 19)** gerada para o **teste
+fechado** (a 1.1.0 / vc18 é a que está lá; o teste anterior não reuniu
+testadores nem feedback). Nunca foi para produção. A 1.2.0 junta Fases A e
+B, ícone novo, tema grafite, trava em retrato e limite da fonte grande (ver
+`Changelog.md`).
 
 O Google exige, para cada app de conta pessoal nova, **12 testadores por 14
 dias seguidos** no teste fechado antes de liberar a produção. O plano é
@@ -21,10 +21,26 @@ funcionar, repetir aqui.
 
 ## Próximas etapas
 
-1. ⏸ **Fechar a Fase B (#13)** — **deploy das regras** do Firestore (pede
-   confirmação) + teste em 2 aparelhos + subir o `versionCode` (19) e o
-   `config/app.minVersionCode`. Estratégia de compatibilidade com versões
-   antigas: **A DEFINIR** com o Rangel.
+1. 🔧 **Versão 1.2.0 (vc19) no teste fechado** — AAB gerado em 2026-12-04.
+   **Falta:** Rangel subir no Console; testar o compartilhamento com os
+   testadores (donos abrem primeiro, para migrar); revisar os textos
+   (`documentation/TextosDoApp.md`, pt/en/es, e apagar as 293 chaves sem uso
+   que sobraram do app de origem). Histórico do plano aprovado em 2026-12-04:
+   revisão no aparelho → fonte grande → fechar a Fase B (deploy das regras
+   do Firestore + teste com os testadores que compartilham listas, D-022)
+   → documento de textos (pt/en/es) → versão, docs, commit e AAB. Feito:
+   ícone novo (D-021), trava em retrato (D-023), limite da fonte grande e
+   tema grafite.
+   **Regras do Firestore publicadas em 2026-12-04** (projeto `supapps-bff09`).
+   Efeito visto no aparelho do Rangel: as listas que **outros** compartilharam
+   com ele (formato V1) sumiram da versão nova; voltam quando o dono abrir a
+   1.2.0, que migra para o V2. SHA da chave em uso na Play (SHA-1
+   `29:FA:6E…:CF:E0`, SHA-256 `9C:AA:F2…:06:5A`) **não estava** no Firebase:
+   cadastrado em 2026-12-04 (agora são 4 SHA-1 e 4 SHA-256). Falta:
+   depois que todos atualizarem, criar/editar `config/app.minVersionCode = 19`
+   no Console. Atenção: a 1.1.0 **não tem** o aviso de versão mínima (veio na
+   Fase B); quem está nela precisa ser avisado pelo Rangel para atualizar. O
+   `minVersionCode` só vale daqui para a frente.
 2. ⬜ **Fase C (#14) — Ordenação + modo "Personalizado" (arrastar)**: A→Z,
    Z→A, preço ↑/↓, mais recentes, personalizado. Proposta: o modo é
    preferência do aparelho; a ordem personalizada é dado da lista
@@ -38,15 +54,7 @@ funcionar, repetir aqui.
 3. ⬜ **Fase D (#15) — Vários participantes por lista**: `memberUids` com
    mais de um, regras, tela de compartilhar com seleção múltipla, mostrar
    participantes. Limite de pessoas: **A DEFINIR** (sugestão: 5). Depende da Fase B.
-4. ⬜ **Rotação de tela e acessibilidade (fonte grande)** (branch própria)
-   — relatos de 2026-12-02: com a fonte grande do sistema, partes da
-   interface quebram; com a tela girada, o layout fica um caos (o app
-   aceita paisagem sem layout para ela). Hoje nada limita a escala da
-   fonte. A decidir com o Rangel: limite de escala por componente,
-   rolagem onde faltar, layout em paisagem ou travar em retrato.
-5. ⬜ **Ícone novo (#18)** — adaptativo + monocromático (Android 13+);
-   atualizar `logo/icone-512.png` e o feature graphic. Arte = decisão do Rangel.
-6. ⬜ **Publicação** — teste fechado com 12+ testadores por 14 dias, ficha
+4. ⬜ **Publicação** — teste fechado com 12+ testadores por 14 dias, ficha
    (categoria, classificação, Data safety), Play App Signing: cadastrar o
    SHA-1/256 da Play no Firebase.
 

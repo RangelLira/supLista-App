@@ -14,9 +14,18 @@
 | `vermelho` (terracota) | `#d97757` / `#e59980` | `#c2603f` / `#d97757` |
 | `azul` (ardósia) | `#3d6690` / `#5c85ad` | `#2f5273` / `#3d6690` |
 | `verde` (água) | `#3aa8a0` / `#5fc4bc` | `#2b8078` / `#3aa8a0` |
+| `grafite` (neutro) | `#6b7280` / `#9ca3af` | `#4b5563` / `#6b7280` |
 
-- Seletor: dentro do card "Tema" em Configurações › Preferências, 4 círculos
-  com ✓ no escolhido.
+- Seletor: dentro do card "Tema" em Configurações › Preferências (e no
+  onboarding), 5 círculos com ✓ no escolhido.
+- **Grafite** existe para quem não quer o app colorido (pedido de testador,
+  2026-12-04). Branco sobre os dois tons passa de 4,5:1.
+
+## Tamanho do texto
+
+- O texto acompanha a fonte do sistema até **1,3×** (`MAX_FONT_SCALE` em
+  `src/components/AppText.tsx`) e para aí: acima disso botões e cabeçalho
+  quebravam. Testado no aparelho com a fonte do sistema no máximo (2,0×).
 
 ## Componentes e padrões
 
@@ -38,11 +47,21 @@
 
 ## Identidade
 
-- **Ícone:** `logo/icone-fonte.png` (original) e `logo/icone-512.png` (loja).
-  O ícone atual é quadrado e **não é adaptativo** (não existe
-  `res/mipmap-anydpi-v26/`): em launchers redondos as pontas são cortadas.
-  Ícone novo está no Roadmap (ideia #18); a arte é decisão do Rangel.
-- **Loja:** `store/feature-graphic.png` (1024×500, gradiente no roxo
-  `#6c7ce7`), descrições em `store/descricoes-playstore.md`, prints em
+- **Ícone (D-021):** pena laranja com contorno branco cuja ponta desenha um
+  "S", sobre fundo roxo liso `#687AE2`. Arte em `logo/icone-fonte.jpeg`
+  (1024², gerada por IA). Tudo é gerado por `python scripts/icon/build.py`
+  (requer Pillow): ícone **adaptativo** (`mipmap-anydpi-v26`, camadas
+  `ic_launcher_foreground`/`_monochrome` em PNG por densidade, fundo em
+  `values/ic_launcher_background.xml`), ícone antigo quadrado e redondo,
+  `logo/icone-512.png` e `store/feature-graphic.png`. **Nunca editar esses
+  arquivos à mão**: trocar a arte ou os parâmetros do script e regenerar.
+  - Desenho dentro de um círculo de raio 30dp (zona segura: 33dp de 108dp).
+  - Monocromático (Android 13+): só o traço laranja da pena e do "S"; a
+    silhueta inteira virava mancha.
+  - Cores da arte: roxo `#687AE2`, laranja `#FE5D03`→`#D54D03`, branco.
+  - Ícone antigo (folha com checks) e estudos da arte em `documentation/archive/`.
+- **Loja:** `store/feature-graphic.png` (1024×500, fundo roxo liso, ícone à
+  esquerda, "supLista" + "Listas de compras e tarefas sem anúncios" em Segoe
+  UI), descrições em `store/descricoes-playstore.md`, prints em
   `store/screenshots/` (um por cor de destaque).
 - **Tipografia:** fonte do sistema. Escala tipográfica formal: **A DEFINIR**.

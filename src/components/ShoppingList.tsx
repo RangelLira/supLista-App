@@ -13,12 +13,11 @@ import {
   PanResponder,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   useWindowDimensions,
   View,
 } from 'react-native';
+import { Text, TextInput } from './AppText';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { darkColors, HEADER_TOP_PADDING } from '../styles/theme';
@@ -1331,7 +1330,7 @@ export function ShoppingListScreen({ list, onBack, onUpdate, allLists = [], onNa
                   <TouchableOpacity
                     onPress={() => !list.isCompleted && setEditingItem(item)}
                     disabled={list.isCompleted}>
-                    <Text style={styles.priceText}>R$ {item.price.toFixed(2)}</Text>
+                    <Text style={styles.priceText}>R$ {item.price.toFixed(2).replace('.', ',')}</Text>
                   </TouchableOpacity>
                 </View>
               )}

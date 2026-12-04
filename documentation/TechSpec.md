@@ -24,7 +24,8 @@ App.tsx              estado (lists, settings), handlers de mutação, listeners 
 src/
   screens/           Listas, Configurações (+ sub-telas), Arquivo, Onboarding
   components/        ShoppingList.tsx (detalhe, CreateListForm, AddItemModal,
-                     InheritItemsView, SearchItemsView), TagPicker, Toast
+                     InheritItemsView, SearchItemsView), TagPicker, Toast,
+                     AppText (Text/TextInput com limite de escala de fonte)
   contexts/          ThemeContext, LanguageContext, FirebaseContext
   utils/             storage, firestore (sync), listPatch, schemaUtils, id,
                      priceUtils, dateUtils
@@ -116,7 +117,10 @@ docs/                site + política de privacidade (GitHub Pages)
 | Formulário zera quando o parceiro edita | efeito do `AddItemModal` dependia de `onClose` recriado a cada render | Efeito só ao abrir |
 | Edição perdida em silêncio no compartilhamento | documento inteiro + debounce de 700 ms (último a gravar vence) | Patch por campo (D-015) |
 | Qualquer usuário listava convites/usuários | regra `allow read` sem separar `get` de `list` | Separar `get` (doc conhecido) de `list` |
-| Pontas do ícone cortadas no launcher | ícone sem versão adaptativa | Pendente: ícone novo (Roadmap #18) |
+| Pontas do ícone cortadas no launcher | ícone sem versão adaptativa | Ícone adaptativo gerado por `scripts/icon/build.py` (D-021) |
+| Build: `No variants exist` para todas as libs nativas | pasta renomeada (`supList/` → `supLista-App/`); `android/build/generated/autolinking` guardava o caminho antigo | Apagar `android/build/generated/autolinking`, `android/app/build` e `android/app/.cxx` (são recriados) |
+| Botões e cabeçalho quebram com a fonte grande do sistema | nenhum limite de escala no texto | `Text`/`TextInput` sempre de `src/components/AppText` (limite 1,3×); o ESLint bloqueia o import direto de `react-native` |
+| Fonte do sistema mudou e o app não acompanha (no dev) | o RN guarda as métricas de tela ao iniciar; a Activity é recriada mas o JS não | Para testar: mudar a fonte e fechar o app à força (`am force-stop`) |
 
 ## Dívidas conhecidas
 

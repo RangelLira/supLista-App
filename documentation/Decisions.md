@@ -189,3 +189,49 @@ D-001 a D-018 migradas em 2026-12-02 do PROJECT.md e do CLAUDE.md antigo
   apps do portfólio, que não têm financiamento.
 - **Consequências:** perder ou trocar de aparelho perde as listas (já
   avisado nos Termos de Uso).
+
+## D-021 — Ícone novo: pena que escreve o "S"
+
+- **Data:** 2026-12-04
+- **Status:** ✅ Vigente
+- **Decisão:** o ícone passa a ser uma pena laranja, com contorno branco,
+  cuja ponta desenha um "S" (de supLista), sobre o roxo do app. Arte
+  escolhida pelo Rangel entre três versões geradas por IA (as outras estão
+  em `documentation/archive/logo-estudos/`). O ícone vira adaptativo e
+  ganha versão monocromática.
+- **Alternativas consideradas:** manter a folha com checks (não era
+  adaptativo e tinha cara de ícone genérico de tarefas); a mesma pena sobre
+  fundo branco.
+- **Motivo:** identidade própria e ícone que não é cortado nos launchers
+  redondos.
+- **Consequências:** a arte é raster (JPEG); se um dia precisar de vetor,
+  redesenhar a pena em SVG e trocar a fonte do script.
+
+## D-022 — Versões antigas: todos atualizam, sem convivência
+
+- **Data:** 2026-12-04
+- **Status:** ✅ Vigente
+- **Decisão:** a 1.2.0 (vc19) vai para todos os testadores e, logo depois,
+  `config/app.minVersionCode` sobe para 19: quem ficar na 1.1.0 vê o aviso
+  "Atualize o supLista". Não há período de convivência entre o formato
+  antigo (`sharedLists`) e o novo (`sharedListsV2`). O teste da Fase B é
+  feito com os testadores que já compartilham listas.
+- **Alternativas consideradas:** manter as duas versões funcionando juntas
+  por um tempo (exigiria gravar nos dois formatos).
+- **Motivo:** o app nunca foi para produção e o teste fechado tem poucas
+  pessoas; o Rangel avisa os testadores. Perder listas compartilhadas
+  antigas é aceitável.
+- **Consequências:** o dono que atualizar tem as próprias listas
+  compartilhadas migradas para o V2 automaticamente
+  (`migrateLegacySharedList`); o parceiro só volta a vê-las depois de
+  atualizar também. Listas locais não são afetadas.
+
+## D-023 — App travado em retrato
+
+- **Data:** 2026-12-04
+- **Status:** ✅ Vigente
+- **Decisão:** `android:screenOrientation="portrait"` na `MainActivity`.
+- **Alternativas consideradas:** layout próprio para paisagem.
+- **Motivo:** com a tela girada o layout virava um caos (relato de
+  2026-12-02); lista de mercado se usa em pé. Mesma solução do PureTuner.
+- **Consequências:** layout em paisagem só se um dia valer a pena.

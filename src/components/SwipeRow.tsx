@@ -12,10 +12,10 @@ import {
   Animated,
   PanResponder,
   StyleSheet,
-  Text,
   View,
   ViewStyle,
 } from 'react-native';
+import { Text } from './AppText';
 
 interface Props {
   children: React.ReactNode;

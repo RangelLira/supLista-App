@@ -12,7 +12,7 @@ UMA ÚNICA LISTA PARA TUDO!
 Numa mesma lista, misture itens de mercado (com quantidade, unidade e preço, acompanhando o total gasto) e itens de tarefa simples (só o nome, sem quantidade). Não precisa escolher um tipo de lista — organize do seu jeito.
 
 PERSONALIZE DO SEU JEITO!
-O supLista conta com opções de tema Claro, Escuro ou Automático, e ainda 4 opções de cores principais.
+O supLista conta com opções de tema Claro, Escuro ou Automático, e ainda 5 opções de cores principais, incluindo o grafite, neutro.
 
 COMPARTILHAMENTO EM TEMPO REAL (OPCIONAL)
 Conecte-se a outra pessoa por um código de convite e compartilhe uma lista. As alterações de qualquer lado aparecem na hora nos dois aparelhos, perfeito para a lista do mercado da família. O compartilhamento usa a sua conta Google apenas para identificar você; se não quiser, o app funciona 100% offline no seu aparelho.
@@ -25,7 +25,7 @@ RECURSOS
 - Preço por item, com total automático
 - Anotações por lista
 - Arquivamento de listas concluídas
-- Tema claro, escuro ou automático, com 4 cores de destaque
+- Tema claro, escuro ou automático, com 5 cores de destaque (inclusive uma neutra)
 - Português, inglês e espanhol
 - Compartilhamento em tempo real: o dono controla exclusão e fim do compartilhamento
 - Funciona offline
@@ -53,7 +53,7 @@ ONE LIST FOR EVERYTHING
 Mix grocery items (with quantity, unit and price, tracking the running total) and simple task items (just a name, no quantity) in the same list. No need to pick a list type — organize it your way.
 
 MAKE IT YOURS
-supLista comes with Light, Dark or Automatic theme options, plus 4 accent colors to choose from.
+supLista comes with Light, Dark or Automatic theme options, plus 5 accent colors to choose from, including a neutral graphite.
 
 REAL-TIME SHARING (OPTIONAL)
 Connect with another person via an invite code and share a list. Changes from either side show up instantly on both phones, perfect for the family grocery list. Sharing uses your Google account only to identify you; if you'd rather not, the app works 100% offline on your device.
@@ -66,7 +66,7 @@ FEATURES
 - Price per item, with an automatic total
 - Per-list notes
 - Archiving for finished lists
-- Light, dark or automatic theme, with 4 accent colors
+- Light, dark or automatic theme, with 5 accent colors (including a neutral one)
 - Portuguese, English and Spanish
 - Real-time sharing: the owner controls deletion and ending the share
 - Works offline
@@ -94,7 +94,7 @@ UNA LISTA PARA TODO
 En la misma lista, combina artículos de supermercado (con cantidad, unidad y precio, siguiendo el total gastado) y tareas simples (solo el nombre, sin cantidad). No hace falta elegir un tipo de lista: organízala como quieras.
 
 PERSONALÍZALA A TU MANERA
-supLista tiene tema Claro, Oscuro o Automático, además de 4 colores de acento para elegir.
+supLista tiene tema Claro, Oscuro o Automático, además de 5 colores de acento para elegir, incluido un grafito neutro.
 
 USO COMPARTIDO EN TIEMPO REAL (OPCIONAL)
 Conéctate con otra persona mediante un código de invitación y comparte una lista. Los cambios de cualquier lado aparecen al instante en ambos teléfonos, perfecto para la lista del supermercado de la familia. El uso compartido usa tu cuenta de Google solo para identificarte; si prefieres no hacerlo, la app funciona 100% sin conexión en tu dispositivo.
@@ -107,7 +107,7 @@ FUNCIONES
 - Precio por artículo, con total automático
 - Notas por lista
 - Archivado de listas terminadas
-- Tema claro, oscuro o automático, con 4 colores de acento
+- Tema claro, oscuro o automático, con 5 colores de acento (incluido uno neutro)
 - Portugués, inglés y español
 - Uso compartido en tiempo real: el propietario controla la eliminación y el fin del compartido
 - Funciona sin conexión

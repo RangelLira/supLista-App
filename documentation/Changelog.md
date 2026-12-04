@@ -7,7 +7,29 @@ concluídas do Roadmap vêm para cá. Nenhuma versão chegou à produção até
 Categorias: Adicionado · Alterado · Corrigido · Removido
 -->
 
-## [Não lançado]
+## 1.2.0 (versionCode 19) — 2026-12-04
+
+Enviada ao teste fechado. Junta as Fases A e B, que estavam na `main` sem
+versão, com o ícone novo e os ajustes abaixo.
+
+### Alterado — Identidade
+- **Ícone novo** (D-021): pena que escreve o "S", agora adaptativo (não é
+  mais cortado em launchers redondos) e com versão monocromática para o
+  Android 13+. Novo `logo/icone-512.png` e novo feature graphic, gerados por
+  `scripts/icon/build.py`. O ícone antigo foi para `documentation/archive/logo-antigo/`.
+
+### Adicionado
+- **Cor de destaque Grafite**, neutra, para quem não quer o app colorido
+  (pedido de testador). Agora são 5 cores.
+
+### Corrigido
+- Tela girada deixava o layout um caos: o app agora fica sempre em retrato (D-023).
+- Fonte grande do sistema quebrava botões e cabeçalho: o texto do app agora
+  cresce até 1,3× e para (`src/components/AppText.tsx`).
+- Preço do item aparecia com ponto (`R$ 3.99`) e o total com vírgula: agora
+  os dois com vírgula (`R$ 3,99`).
+- Build de debug quebrava depois de renomear a pasta (cache do autolinking
+  com o caminho antigo).
 
 ### Removido
 - **iOS**: o app é Android exclusivo (D-019). Saíram a pasta `ios/`, o

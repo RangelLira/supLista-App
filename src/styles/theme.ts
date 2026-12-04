@@ -59,7 +59,7 @@ export const lightColors: typeof darkColors = {
 // ===========================
 // CORES DE DESTAQUE (ACCENT) — substituem primary/primaryLight
 // ===========================
-export type AccentColor = 'roxo' | 'vermelho' | 'azul' | 'verde';
+export type AccentColor = 'roxo' | 'vermelho' | 'azul' | 'verde' | 'grafite';
 
 export const ACCENT_PRESETS: Record<AccentColor, { dark: { primary: string; primaryLight: string }; light: { primary: string; primaryLight: string } }> = {
   roxo: {
@@ -77,6 +77,12 @@ export const ACCENT_PRESETS: Record<AccentColor, { dark: { primary: string; prim
   verde: {
     dark: { primary: '#3aa8a0', primaryLight: '#5fc4bc' },
     light: { primary: '#2b8078', primaryLight: '#3aa8a0' },
+  },
+  // Neutro, para quem não quer o app colorido (pedido de testador, 2026-12-04).
+  // Branco sobre os dois tons passa de 4.5:1 (cabeçalho e botões).
+  grafite: {
+    dark: { primary: '#6b7280', primaryLight: '#9ca3af' },
+    light: { primary: '#4b5563', primaryLight: '#6b7280' },
   },
 };
 

@@ -6,7 +6,7 @@ tempo real com outra pessoa. Gratuito, sem anúncios, código aberto. O ponto
 forte é a **lista de mercado**.
 
 - **Plataforma:** **Android exclusivamente** (D-019). Não há código iOS e não haverá versão iOS
-- **Pacote/ID:** `com.contestsoftware.suplista` · versão **1.1.0 (versionCode 18)** · Firebase: projeto `supApps`
+- **Pacote/ID:** `com.contestsoftware.suplista` · versão **1.2.0 (versionCode 19)** · Firebase: projeto `supApps`
 - **Repositório:** `github.com/RangelLira/supLista-App` (público; `docs/` = site e política de privacidade no GitHub Pages)
 - **Idioma do produto:** pt, en, es (dicionário próprio)
 - **Projeto independente:** nasceu de um fork de outro app, mas **não citar esse app** no código nem nos docs
@@ -19,6 +19,8 @@ npm run android        # roda no device/emulador (no Windows pode falhar — ver
 npm test               # Jest
 npm run lint           # ESLint
 npx tsc --noEmit       # tipos
+node scripts/gen-textos.js        # regera documentation/TextosDoApp.md
+python scripts/icon/build.py      # regera o ícone (requer Pillow)
 ```
 
 **Windows:** se `npm run android` falhar com `'gradlew.bat' não é
@@ -37,6 +39,8 @@ reconhecido`, com o Metro rodando, em `android/`:
 - **IDs só via `nextId()`** (`src/utils/id.ts`), nunca `Date.now()` puro.
 - **Todo texto visível via i18n** (`useLanguage()`), nas 3 línguas ao mesmo tempo.
 - **Cores só via `useTheme()`** (`colors.*`, `globalStyles.*`), nunca literal.
+- **`Text`/`TextInput` só de `src/components/AppText`** (limita a fonte grande
+  do sistema a 1,3×); o ESLint bloqueia o import direto de `react-native`.
 - **Nunca `ScrollView` dentro de `<Modal>`** (não rola no Android): conteúdo
   longo é tela cheia por render condicional. Nada de `<Modal>` aninhado; montar
   cada `<Modal>` só quando visível; todo `<Modal>` com `onRequestClose`.
@@ -45,6 +49,10 @@ reconhecido`, com o Metro rodando, em `android/`:
   callback. Regras separam `get` de `list`.
 - **Dados antigos podem vir com campo `undefined`**: sempre `??`;
   `migrateListSchema` roda no `loadLists()`.
+- **Ícone:** nunca editar à mão os `mipmap-*/ic_launcher*`, o
+  `ic_launcher_background.xml`, o `logo/icone-512.png` nem o
+  `store/feature-graphic.png`. Trocar `logo/icone-fonte.jpeg` ou os
+  parâmetros de `scripts/icon/build.py` e rodar `python scripts/icon/build.py`.
 - **Keystore, `keystore.properties`, `google-services.json` e `*.local.md`:**
   não ler, não mover, não commitar.
 
@@ -70,13 +78,15 @@ Toda a documentação está em `documentation/`.
 | `Roadmap.md` | começar uma tarefa nova (ver o que vem a seguir) |
 | `Decisions.md` | antes de propor mudança de rumo (a decisão pode já existir) |
 | `Changelog.md` | precisar saber o que mudou e quando |
-| `archive/` | só histórico (`CLAUDE-antigo.md`, prints de depuração; `PROJECT.md` é local, fora do git) |
+| `TextosDoApp.md` | revisar ou mudar textos da interface (todas as chaves do i18n em pt/en/es, por seção — regerar ao mudar textos) |
+| `archive/` | só histórico (`CLAUDE-antigo.md`, prints de depuração, `logo-antigo/` e `logo-estudos/`; `PROJECT.md` é local, fora do git) |
 
 ## Arquivos fora do código
 
 | Pasta | Conteúdo |
 |---|---|
-| `logo/` | `icone-fonte.png` (desenho original) e `icone-512.png` (ícone da loja) |
+| `logo/` | `icone-fonte.jpeg` (arte do ícone) e `icone-512.png` (ícone da loja, gerado) |
+| `scripts/icon/` | `build.py`: gera ícone adaptativo, mipmaps, `icone-512.png` e feature graphic a partir da arte |
 | `store/` | Play Store: `feature-graphic.png`, `descricoes-playstore.md` (pt/en/es) e `screenshots/NN-tela.jpeg` |
 | `docs/` | site e política de privacidade (GitHub Pages) — **não é documentação** |
 | `firestore.rules` | regras de segurança, comentadas (deploy pede confirmação) |

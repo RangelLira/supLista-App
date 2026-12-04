@@ -96,7 +96,7 @@ a mesma compra). O ponto forte do app é a **lista de mercado**.
   tempo não perdem nenhuma edição.
 
 ### F6 — Personalização e idiomas
-- Tema claro / escuro / automático e 4 cores de destaque.
+- Tema claro / escuro / automático e 5 cores de destaque (4 coloridas + grafite, neutra).
 - Português, inglês e espanhol.
 
 ### F7 — Aviso de versão mínima

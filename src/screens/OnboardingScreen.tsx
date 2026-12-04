@@ -10,11 +10,10 @@ import {
   NativeSyntheticEvent,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Text, TextInput } from '../components/AppText';
 import { useFirebase } from '../contexts/FirebaseContext';
 import { LangType, useLanguage } from '../contexts/LanguageContext';
 import { ThemeType, useTheme } from '../contexts/ThemeContext';
@@ -173,6 +172,7 @@ export default function OnboardingScreen({ onDone }: Props) {
               { value: 'vermelho' as AccentColor, label: t.settings.accentVermelho },
               { value: 'azul' as AccentColor, label: t.settings.accentAzul },
               { value: 'verde' as AccentColor, label: t.settings.accentVerde },
+              { value: 'grafite' as AccentColor, label: t.settings.accentGrafite },
             ]).map(opt => (
               <TouchableOpacity
                 key={opt.value}
