@@ -1,4 +1,4 @@
-# Textos do app — supLista 1.2.0 (para revisão)
+# Textos do app — supLista 1.2.1 (para revisão)
 
 Levantado do dicionário (`src/contexts/LanguageContext.tsx`) em 2026-12-04.
 Cada linha mostra a chave e o texto em português, inglês e espanhol.
@@ -16,7 +16,7 @@ Para regerar: o script está descrito no `CLAUDE.md` (TextosDoApp.md).
 | `save` | Salvar | Save | Guardar |
 | `cancel` | Cancelar | Cancel | Cancelar |
 | `delete` | Excluir | Delete | Eliminar |
-| `back` | ← Voltar | ← Back | ← Volver |
+| `back` | Voltar | Back | Volver |
 | `share` | Compartilhar | Share | Compartir |
 | `complete` | Concluir | Complete | Completar |
 | `reopen` | Reabrir | Reopen | Reabrir |
@@ -81,34 +81,33 @@ Para regerar: o script está descrito no `CLAUDE.md` (TextosDoApp.md).
 
 | Chave | Português | English | Español |
 |---|---|---|---|
-| `button` | Herdar itens | Inherit items | Heredar artículos |
+| `button` | Herdar itens de outras listas | Inherit items from other lists | Heredar artículos de otras listas |
 | `title` | Herdar itens | Inherit items | Heredar artículos |
+| `searchPlaceholder` | Buscar item em todas as listas... | Search item in all lists... | Buscar artículo en todas las listas... |
+| `browseTitle` | Ou escolha uma lista | Or pick a list | O elige una lista |
 | `selectAll` | Selecionar todos | Select all | Seleccionar todos |
 | `add` | Adicionar {n} {n === 1 ? 'item' : 'itens'} | Add {n} {n === 1 ? 'item' : 'items'} | Agregar {n} {n === 1 ? 'artículo' : 'artículos'} |
 | `empty` | Nenhuma outra lista sua com itens. | No other list of yours has items. | Ninguna otra lista tuya tiene artículos. |
-| `itemCount` | {n} {n === 1 ? 'item' : 'itens'} | {n} {n === 1 ? 'item' : 'items'} | {n} {n === 1 ? 'artículo' : 'artículos'} |
-
-## itemSearch
-
-| Chave | Português | English | Español |
-|---|---|---|---|
-| `button` | Buscar itens | Find items | Buscar artículos |
-| `title` | Buscar itens | Find items | Buscar artículos |
-| `placeholder` | Buscar item... | Search item... | Buscar artículo... |
-| `empty` | Você ainda não tem itens em nenhuma lista. | You have no items in any list yet. | Aún no tienes artículos en ninguna lista. |
 | `noResults` | Nenhum item encontrado. | No items found. | No se encontraron artículos. |
 | `alreadyInList` | já na lista | in list | en la lista |
-| `add` | Adicionar {n} {n === 1 ? 'item' : 'itens'} | Add {n} {n === 1 ? 'item' : 'items'} | Agregar {n} {n === 1 ? 'artículo' : 'artículos'} |
+| `archivedTag` | arquivada | archived | archivada |
+| `lastIn` | {list} · {date} | {list} · {date} | {list} · {date} |
+| `itemCount` | {n} {n === 1 ? 'item' : 'itens'} | {n} {n === 1 ? 'item' : 'items'} | {n} {n === 1 ? 'artículo' : 'artículos'} |
 
 ## archive
 
 | Chave | Português | English | Español |
 |---|---|---|---|
 | `title` | Arquivo de Listas | List Archive | Archivo de Listas |
-| `subtitle` | Listas guardadas para reusar | Lists kept for reuse | Listas guardadas para reusar |
+| `subtitle` | Histórico das suas listas | History of your lists | Historial de tus listas |
 | `empty` | Nenhuma lista arquivada | No archived lists | Ninguna lista archivada |
 | `emptyHint` | Conclua uma lista e toque em Arquivar para guardá-la aqui. | Complete a list and tap Archive to keep it here. | Completa una lista y toca Archivar para guardarla aquí. |
 | `swipeHint` | Deslize → para recuperar · deslize ← para excluir de vez | Swipe → to recover · swipe ← to delete for good | Desliza → para recuperar · desliza ← para eliminar definitivamente |
+| `searchPlaceholder` | Buscar lista ou item... | Search list or item... | Buscar lista o artículo... |
+| `sectionLists` | Listas ({n}) | Lists ({n}) | Listas ({n}) |
+| `sectionItems` | Itens ({n}) | Items ({n}) | Artículos ({n}) |
+| `noResults` | Nada encontrado no arquivo. | Nothing found in the archive. | No se encontró nada en el archivo. |
+| `noPrice` | sem preço | no price | sin precio |
 | `itemCount` | {n} {n === 1 ? 'item' : 'itens'} | {n} {n === 1 ? 'item' : 'items'} | {n} {n === 1 ? 'artículo' : 'artículos'} |
 | `archivedOn` | arquivada em {d} | archived on {d} | archivada el {d} |
 | `deleteTitle` | Excluir definitivamente? | Delete permanently? | ¿Eliminar definitivamente? |
@@ -155,7 +154,7 @@ Para regerar: o script está descrito no `CLAUDE.md` (TextosDoApp.md).
 | `menuOptions` | Preferências | Preferences | Preferencias |
 | `menuOptionsSubtitle` | Tema e idioma | Theme and language | Tema e idioma |
 | `menuArchive` | Arquivo de Listas | List Archive | Archivo de Listas |
-| `menuArchiveSubtitle` | Listas guardadas para reusar | Lists kept for reuse | Listas guardadas para reusar |
+| `menuArchiveSubtitle` | Histórico das suas listas | History of your lists | Historial de tus listas |
 | `menuShare` | Compartilhamento | Sharing | Compartir |
 | `menuShareSubtitle` | Ativar, gerar e administrar compartilhamentos | Enable, generate and manage sharing | Activar, generar y administrar compartidos |
 | `menuAbout` | Sobre | About | Acerca de |
@@ -164,7 +163,6 @@ Para regerar: o script está descrito no `CLAUDE.md` (TextosDoApp.md).
 | `aboutSiteLabel` | Site oficial | Official website | Sitio oficial |
 | `aboutReportIssue` | Reportar problema (GitHub) | Report an issue (GitHub) | Reportar un problema (GitHub) |
 | `aboutVersion` | Versão {v} | Version {v} | Versión {v} |
-| `aboutTagline` | "Faça suas próprias escolhas" | "Make your own choices" | "Toma tus propias decisiones" |
 | `aboutDevelopedBy` | Desenvolvido por | Developed by | Desarrollado por |
 | `aboutViewTerms` | Ver termos de uso | View terms of use | Ver términos de uso |
 | `aboutRights` | © 2026 supLista. Todos os direitos reservados. | © 2026 supLista. All rights reserved. | © 2026 supLista. Todos los derechos reservados. |
@@ -200,7 +198,7 @@ Para regerar: o script está descrito no `CLAUDE.md` (TextosDoApp.md).
 
 | Chave | Português | English | Español |
 |---|---|---|---|
-| `enableBtn` | Habilitar compartilhamento | Enable sharing | Habilitar compartición |
+| `enableBtn` | Ativar compartilhamento | Enable sharing | Activar compartición |
 | `requiresGoogleTitle` | Conecte sua conta Google | Connect your Google account | Conecta tu cuenta de Google |
 | `requiresGoogleMsg` | O compartilhamento de listas exige uma conta Google. Conecte a sua em Configurações → Perfil. | List sharing requires a Google account. Connect yours in Settings → Profile. | Compartir listas requiere una cuenta de Google. Conéctala en Configuración → Perfil. |
 | `pendingRequests` | 🔔 Solicitações pendentes ({n}) | 🔔 Pending requests ({n}) | 🔔 Solicitudes pendientes ({n}) |
@@ -314,7 +312,7 @@ Para regerar: o script está descrito no `CLAUDE.md` (TextosDoApp.md).
 | `themeAutoHint` | Segue as configurações do sistema | Follows your system settings | Sigue la configuración del sistema |
 | `continueBtn` | Continuar | Continue | Continuar |
 | `googleTitle` | Conecte sua conta | Connect your account | Conecta tu cuenta |
-| `googleDesc` | Entre com sua conta Google para habilitar o compartilhamento de listas em tempo real. ↵  ↵ Seu nome será preenchido automaticamente. | Sign in with your Google account to enable real-time list sharing. ↵  ↵ Your name will be filled in automatically. | Inicia sesión con tu cuenta de Google para habilitar el compartido de listas en tiempo real. ↵  ↵ Tu nombre se completará automáticamente. |
+| `googleDesc` | Entre com sua conta Google para ativar o compartilhamento de listas em tempo real. ↵  ↵ Seu nome será preenchido automaticamente. | Sign in with your Google account to enable real-time list sharing. ↵  ↵ Your name will be filled in automatically. | Inicia sesión con tu cuenta de Google para activar el compartido de listas en tiempo real. ↵  ↵ Tu nombre se completará automáticamente. |
 | `googleSignInBtn` | Entrar com Google | Sign in with Google | Iniciar sesión con Google |
 | `googleSkipBtn` | Pular por enquanto | Skip for now | Omitir por ahora |
 | `googleSkipWarning` | Sem conta Google, o compartilhamento de listas fica desativado. | Without a Google account, list sharing will be disabled. | Sin cuenta de Google, el compartido de listas quedará desactivado. |
@@ -431,8 +429,6 @@ Para regerar: o script está descrito no `CLAUDE.md` (TextosDoApp.md).
 | `shoppingItem.addPrice` | Adicionar Preço |
 | `shoppingItem.editItem` | Editar Item |
 | `shoppingItem.editTask` | Editar Tarefa |
-| `itemSearch.added` | adicionado |
-| `itemSearch.done` | Concluído |
 | `tags.Outro` | Outro |
 | `settings.menuNotifications` | Notificações |
 | `settings.menuNotificationsSubtitle` | Alertas de eventos, listas, pendências e hidratação |
@@ -526,7 +522,7 @@ Para regerar: o script está descrito no `CLAUDE.md` (TextosDoApp.md).
 | `settings.backupRestoreBtn2` | Restaurar |
 | `settings.backupConnectGoogle` | Conectar Google |
 | `sharing.disabled` | Compartilhamento desativado |
-| `sharing.disabledDesc` | Habilite para compartilhar listas em tempo real com outras pessoas. |
+| `sharing.disabledDesc` | Ative para compartilhar listas em tempo real com outras pessoas. |
 | `sharing.showQR` | Mostrar QR |
 | `sharing.closeCode` | Fechar |
 | `sharing.codeHint` | Código válido por 24 horas. Após usado ou expirado, gere um novo. |

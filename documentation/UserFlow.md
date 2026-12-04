@@ -26,12 +26,18 @@ Listas (tela principal) ──☰──► Configurações
 - **Sem barra de abas.** O app tem uma tela principal (Listas); o acesso a
   Configurações é o **menu hambúrguer** (3 barras, canto superior direito)
   presente em **todas** as telas. Do lado Listas ele abre Configurações
-  (`openSettings`); do lado Configurações ele volta (`closeSettings`). Tela
-  nova deve ligar o cabeçalho do mesmo jeito.
+  (`openSettings`); em qualquer tela de Configurações ele volta direto para
+  Listas (`goHome`), ou seja, funciona como liga/desliga.
+- **Seta ‹** (canto superior esquerdo) em **todas** as telas de
+  Configurações e no detalhe da lista: volta **uma** tela, igual ao voltar
+  do Android (sub-tela → menu de Configurações → Listas; Arquivo →
+  Configurações; Termos → Sobre). Tela nova usa `HeaderRow` com `onBack` e
+  `onMenu`.
 - **Configurações** tem uma pilha interna (`subScreen`: `perfil`,
   `preferencias`, `compartilhamento`, `sobre`), cada uma com seu
   `BackHandler`.
-- **Botão voltar do Android** fecha modais (`onRequestClose`) e desempilha telas.
+- **Botão voltar do Android** fecha modais (`onRequestClose`) e desempilha telas,
+  com o mesmo resultado da seta ‹.
 
 ## Jornadas
 
@@ -54,8 +60,10 @@ Listas (tela principal) ──☰──► Configurações
 ### Adicionar item
 - Modal **ancorado no topo** (não centralizado, senão fica atrás do teclado):
   nome, quantidade, unidade, preço. Com unidade Tarefa, somem quantidade e preço.
-- **Herdar itens**: tela cheia em 2 níveis (listas → itens de uma lista),
-  seleção múltipla entre listas. **Buscar itens**: busca livre, até 80 resultados.
+- **Herdar itens de outras listas** (botão único, D-025): tela cheia com busca
+  no topo. Vazia = lista de listas → itens de uma lista (2 níveis); com texto =
+  itens de todas as listas, um por nome (até 80). Seleção múltipla vale entre
+  listas e entre busca e navegação.
 
 ### Compartilhar
 - Requer Google conectado; sem ele, Compartilhamento mostra o aviso
@@ -64,8 +72,10 @@ Listas (tela principal) ──☰──► Configurações
   detalhe da lista, Compartilhar escolhe o parceiro.
 
 ### Arquivo de Listas
-- Cards que não abrem. **Gesto →** recupera (volta para Listas como
-  concluída). **Gesto ←** exclui definitivamente.
+- Histórico (D-024). Cards que não abrem. **Gesto →** recupera (volta para
+  Listas como concluída). **Gesto ←** exclui definitivamente.
+- **Busca** no topo (só nome): seção **Listas** (mesmos gestos) e seção
+  **Itens** (lista · data · quantidade · valor pago; só leitura).
 
 ### Termos de Uso
 - Tela cheia condicional dentro de Sobre (não `<Modal>`), com rolagem e

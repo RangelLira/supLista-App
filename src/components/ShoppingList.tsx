@@ -18,6 +18,9 @@ import {
   View,
 } from 'react-native';
 import { Text, TextInput } from './AppText';
+import HeaderRow from './HeaderRow';
+import { normalizeName, searchItemPool } from '../utils/itemHistory';
+import { formatShortDate } from '../utils/dateUtils';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { darkColors, HEADER_TOP_PADDING } from '../styles/theme';
@@ -99,19 +102,6 @@ function createStyles(c: typeof darkColors) {
     itemPrice: { marginHorizontal: 8, alignItems: 'flex-end' },
     priceText: { color: c.success, fontSize: 14, fontWeight: '600' },
 
-    menuBtn: {
-      position: 'absolute',
-      right: 20,
-      top: HEADER_TOP_PADDING + 8,
-      padding: 6,
-      gap: 4,
-    },
-    menuBtnBar: {
-      width: 22,
-      height: 2.5,
-      borderRadius: 1.5,
-      backgroundColor: 'white',
-    },
 
     // Notes textarea
     notesInput: {
@@ -163,19 +153,16 @@ function createStyles(c: typeof darkColors) {
     calcWarn: { color: c.textSecondary, fontSize: 12, fontStyle: 'italic', marginTop: 4 },
 
     // Adicionar Item — botões Herdar / Pesquisar
-    addItemTools: { flexDirection: 'row', gap: 8, marginTop: 16 },
-    addItemToolBtn: { flex: 1, paddingVertical: 10, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bgSecondary },
-    addItemToolBtnDashed: { flex: 1, paddingVertical: 10, borderRadius: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.border, borderStyle: 'dashed' },
-    addItemToolText: { color: c.textPrimary, fontSize: 12, fontWeight: '600', textAlign: 'center' },
-    addItemToolTextDisabled: { color: c.textSecondary, fontSize: 12, fontWeight: '600', textAlign: 'center' },
+    addItemToolBtn: { paddingVertical: 13, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bgSecondary },
+    addItemToolBtnDashed: { paddingVertical: 13, borderRadius: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.border, borderStyle: 'dashed' },
+    addItemToolText: { color: c.textPrimary, fontSize: 14, fontWeight: '600', textAlign: 'center' },
+    addItemToolTextDisabled: { color: c.textSecondary, fontSize: 14, fontWeight: '600', textAlign: 'center' },
 
     // Sub-telas full-screen: Herdar itens / Pesquisar meus itens
     subScreen: { flex: 1, backgroundColor: c.bgMain },
     subContent: { flex: 1 },
     subContentPad: { padding: 16, paddingBottom: 40 },
     subFooter: { padding: 16, paddingBottom: 32, backgroundColor: c.bgMain, borderTopWidth: 1, borderTopColor: c.border },
-    subBackBtn: { position: 'absolute', left: 16, top: HEADER_TOP_PADDING + 2, padding: 6 },
-    subBackText: { color: 'white', fontSize: 26, fontWeight: '600', lineHeight: 28 },
     subGroupHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, marginBottom: 8 },
     subGroupTitle: { flex: 1, color: c.textPrimary, fontSize: 15, fontWeight: '700' },
     subSelectAll: { color: c.primary, fontSize: 13, fontWeight: '600', paddingLeft: 12 },
@@ -184,6 +171,8 @@ function createStyles(c: typeof darkColors) {
     pickRowDisabled: { opacity: 0.45 },
     pickName: { flex: 1, color: c.textPrimary, fontSize: 15 },
     pickMeta: { color: c.textSecondary, fontSize: 12 },
+    pickSource: { color: c.textMuted, fontSize: 11, marginTop: 2 },
+    subSectionLabel: { color: c.textSecondary, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
     searchInput: { backgroundColor: c.bgCard, borderWidth: 1, borderColor: c.border, borderRadius: 8, padding: 12, color: c.textPrimary, fontSize: 16, margin: 16, marginBottom: 8 },
     subEmpty: { color: c.textSecondary, fontSize: 14, textAlign: 'center', marginTop: 40, paddingHorizontal: 24 },
 
@@ -354,11 +343,10 @@ interface AddItemModalProps {
   existingItems?: ListItem[];
   canInherit?: boolean;
   onOpenInherit?: () => void;
-  onOpenSearch?: () => void;
 }
 
 function AddItemModal({ visible, onClose, onSave, editItem, existingItems = [],
-  canInherit = false, onOpenInherit, onOpenSearch }: AddItemModalProps) {
+  canInherit = false, onOpenInherit }: AddItemModalProps) {
   const { colors, globalStyles } = useTheme();
   const { t } = useLanguage();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -532,23 +520,16 @@ function AddItemModal({ visible, onClose, onSave, editItem, existingItems = [],
             </>
           )}
 
-          {/* Herdar item de lista / Pesquisar meus itens — só ao adicionar (não ao editar) */}
+          {/* Herdar itens de outras listas (D-025) — só ao adicionar, não ao editar */}
           {!editItem && (
-            <View style={styles.addItemTools}>
-              <TouchableOpacity
-                style={canInherit ? styles.addItemToolBtn : styles.addItemToolBtnDashed}
-                disabled={!canInherit}
-                onPress={() => { onClose(); onOpenInherit?.(); }}>
-                <Text style={canInherit ? styles.addItemToolText : styles.addItemToolTextDisabled}>
-                  {t.inheritItems.button}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.addItemToolBtn}
-                onPress={() => { onClose(); onOpenSearch?.(); }}>
-                <Text style={styles.addItemToolText}>{t.itemSearch.button}</Text>
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity
+              style={[canInherit ? styles.addItemToolBtn : styles.addItemToolBtnDashed, { marginTop: 16 }]}
+              disabled={!canInherit}
+              onPress={() => { onClose(); onOpenInherit?.(); }}>
+              <Text style={canInherit ? styles.addItemToolText : styles.addItemToolTextDisabled}>
+                {t.inheritItems.button}
+              </Text>
+            </TouchableOpacity>
           )}
 
           <View style={[styles.quantityRow, { marginTop: 20 }]}>
@@ -590,31 +571,47 @@ function AddItemModal({ visible, onClose, onSave, editItem, existingItems = [],
 }
 
 // ===========================
-// SUB-TELA: HERDAR ITENS DE OUTRAS LISTAS
+// SUB-TELA: HERDAR ITENS DE OUTRAS LISTAS (D-025)
 // ===========================
+// Uma tela só para copiar itens de outras listas do usuário (ativas e
+// arquivadas, nunca as recebidas de outra pessoa). Campo de busca no topo:
+// vazio = escolher uma lista e marcar itens (Nível 2); com texto = itens de
+// todas as listas, um por nome. Copia nome, quantidade e unidade, desmarcado
+// e SEM preço (preço velho distorceria o total da compra).
 interface InheritItemsViewProps {
-  sourceLists: ShoppingList[];
+  allLists: ShoppingList[];
+  currentListId: number;
   existingItems: ListItem[];
   onCancel: () => void;
   onConfirm: (items: ListItem[]) => void;
 }
 
-const normText = (s: string) => s.trim().toLowerCase();
+type Pick = { name: string; quantity: number; unit: string | null };
+const pickKey = (p: { name: string; unit: string | null }) => `${normalizeName(p.name)}::${p.unit ?? 'unidade'}`;
 
-function InheritItemsView({ sourceLists, existingItems, onCancel, onConfirm }: InheritItemsViewProps) {
+function InheritItemsView({ allLists, currentListId, existingItems, onCancel, onConfirm }: InheritItemsViewProps) {
   const { colors, globalStyles } = useTheme();
   const { t } = useLanguage();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  // chave de seleção: `${listId}::${itemId}` — vive aqui (acima dos dois níveis)
-  // pra sobreviver à troca de lista aberta: dá pra herdar da Lista A, voltar,
-  // abrir a Lista B e continuar marcando, tudo pro mesmo "carrinho".
-  const [selected, setSelected] = useState<Record<string, ListItem>>({});
+  const sourceLists = useMemo(
+    () => allLists.filter(l => l.id !== currentListId && !l.isSharedWithMe && l.items.length > 0),
+    [allLists, currentListId],
+  );
 
-  // Nível 2: qual lista está aberta (null = só o Nível 1, lista de listas).
-  // O Nível 1 (FlatList) NUNCA desmonta — o Nível 2 é uma view cheia sobreposta
-  // por cima (ver subOverlay) — então a posição de scroll do Nível 1 se mantém
-  // sozinha ao voltar, sem precisar guardar/restaurar offset manualmente.
+  // Seleção pela chave nome+unidade: marcar o mesmo item pela busca e pela
+  // lista conta uma vez só. Vive aqui (acima dos dois níveis) para sobreviver
+  // à troca de lista aberta e à troca entre busca e navegação.
+  const [selected, setSelected] = useState<Record<string, Pick>>({});
+  const [query, setQuery] = useState('');
+  const results = useMemo(
+    () => searchItemPool(allLists, currentListId, query),
+    [allLists, currentListId, query],
+  );
+
+  // Nível 2: qual lista está aberta (null = só o Nível 1).
+  // O Nível 1 NUNCA desmonta — o Nível 2 é uma view cheia sobreposta (ver
+  // subOverlay) — então a posição de scroll do Nível 1 se mantém ao voltar.
   const [openListId, setOpenListId] = useState<number | null>(null);
   const openList = sourceLists.find(l => l.id === openListId) ?? null;
 
@@ -627,112 +624,167 @@ function InheritItemsView({ sourceLists, existingItems, onCancel, onConfirm }: I
     return () => h.remove();
   }, [onCancel, openListId]);
 
-  const isDup = (it: ListItem) => existingItems.some(e =>
-    normText(e.name) === normText(it.name) && (e.unit ?? 'unidade') === (it.unit ?? 'unidade'));
+  const existingKeys = useMemo(() => new Set(existingItems.map(pickKey)), [existingItems]);
+  const isDup = (p: { name: string; unit: string | null }) => existingKeys.has(pickKey(p));
 
-  const toggle = (listId: number, it: ListItem) => {
-    const key = `${listId}::${it.id}`;
+  const toggle = (p: Pick) => {
+    const k = pickKey(p);
     setSelected(prev => {
       const next = { ...prev };
-      if (next[key]) delete next[key]; else next[key] = it;
+      if (next[k]) delete next[k]; else next[k] = p;
       return next;
     });
   };
 
   const toggleAll = (l: ShoppingList) => {
-    const eligible = l.items.filter(it => !isDup(it));
-    const keys = eligible.map(it => `${l.id}::${it.id}`);
-    const allSelected = keys.length > 0 && keys.every(k => selected[k]);
+    const eligible = l.items.filter(it => it.name.trim() && !isDup(it));
+    const allSel = eligible.length > 0 && eligible.every(it => selected[pickKey(it)]);
     setSelected(prev => {
       const next = { ...prev };
-      if (allSelected) keys.forEach(k => delete next[k]);
-      else eligible.forEach(it => { next[`${l.id}::${it.id}`] = it; });
+      eligible.forEach(it => {
+        const k = pickKey(it);
+        if (allSel) delete next[k]; else next[k] = { name: it.name, quantity: it.quantity, unit: it.unit };
+      });
       return next;
     });
   };
 
-  // Quantos itens já marcados de UMA lista — vira o badge no card do Nível 1.
   const countSelectedInList = (l: ShoppingList) =>
-    l.items.reduce((n, it) => n + (selected[`${l.id}::${it.id}`] ? 1 : 0), 0);
+    new Set(l.items.map(pickKey).filter(k => selected[k])).size;
 
   const chosen = Object.values(selected);
 
   const confirm = () => {
-    const items: ListItem[] = chosen.map(it => ({
+    onConfirm(chosen.map(p => ({
       id: nextId(),
-      name: it.name,
-      quantity: it.quantity,
-      unit: it.unit,
+      name: p.name.trim(),
+      quantity: p.quantity,
+      unit: p.unit,
       isChecked: false,
       price: null,
-      priceType: it.priceType ?? 'unit',
-    }));
-    onConfirm(items);
+      priceType: 'unit' as const,
+    })));
   };
+
+  const qtyLabel = (p: { quantity: number; unit: string | null }) =>
+    p.unit === TASK_UNIT
+      ? t.units.tarefa
+      : `${p.quantity}${p.unit && p.unit !== 'unidade' ? ' ' + (t.units[p.unit as keyof typeof t.units] ?? p.unit) : ''}`;
+
+  const footer = (secondary: () => void, secondaryLabel: string) => (
+    <View style={styles.subFooter}>
+      <TouchableOpacity
+        style={[globalStyles.buttonPrimary, chosen.length === 0 && { opacity: 0.4 }]}
+        disabled={chosen.length === 0}
+        onPress={confirm}>
+        <Text style={globalStyles.buttonPrimaryText}>{t.inheritItems.add(chosen.length)}</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={[globalStyles.buttonSecondary, { marginTop: 8 }]} onPress={secondary}>
+        <Text style={globalStyles.buttonSecondaryText}>{secondaryLabel}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
+  const searching = query.trim().length > 0;
 
   return (
     <View style={styles.subScreen}>
-      {/* NÍVEL 1 — lista de listas (FlatList: até centenas de listas com o Fake
-          user, precisa virtualizar). Tocar num card abre o Nível 2 por cima. */}
       <View style={globalStyles.header}>
-        <Text style={globalStyles.headerTitle}>{t.inheritItems.title}</Text>
-        <TouchableOpacity style={styles.subBackBtn} onPress={onCancel}>
-          <Text style={styles.subBackText}>‹</Text>
-        </TouchableOpacity>
+        <HeaderRow onBack={onCancel}>
+          <Text style={globalStyles.headerTitle}>{t.inheritItems.title}</Text>
+        </HeaderRow>
       </View>
 
-      <FlatList
-        style={styles.subContent}
-        contentContainerStyle={styles.subContentPad}
-        data={sourceLists}
-        keyExtractor={l => String(l.id)}
-        ListEmptyComponent={<Text style={styles.subEmpty}>{t.inheritItems.empty}</Text>}
-        renderItem={({ item: l }) => {
-          const n = countSelectedInList(l);
-          return (
-            <TouchableOpacity style={styles.subListRow} activeOpacity={0.7} onPress={() => setOpenListId(l.id)}>
-              <View style={styles.subListInfo}>
-                <Text style={styles.subListName} numberOfLines={1}>
-                  {l.isArchived ? '🗄️ ' : ''}{l.name}
-                </Text>
-                <Text style={styles.subListMeta}>{t.inheritItems.itemCount(l.items.length)}</Text>
-              </View>
-              {n > 0 && (
-                <View style={styles.subListBadge}>
-                  <Text style={styles.subListBadgeText}>{n}</Text>
-                </View>
-              )}
-              <Text style={styles.subListChevron}>›</Text>
-            </TouchableOpacity>
-          );
-        }}
+      <TextInput
+        style={styles.searchInput}
+        value={query}
+        onChangeText={setQuery}
+        placeholder={t.inheritItems.searchPlaceholder}
+        placeholderTextColor={colors.textSecondary}
+        returnKeyType="search"
       />
 
-      <View style={styles.subFooter}>
-        <TouchableOpacity
-          style={[globalStyles.buttonPrimary, chosen.length === 0 && { opacity: 0.4 }]}
-          disabled={chosen.length === 0}
-          onPress={confirm}>
-          <Text style={globalStyles.buttonPrimaryText}>{t.inheritItems.add(chosen.length)}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[globalStyles.buttonSecondary, { marginTop: 8 }]} onPress={onCancel}>
-          <Text style={globalStyles.buttonSecondaryText}>{t.common.cancel}</Text>
-        </TouchableOpacity>
-      </View>
+      {searching ? (
+        // Resultado da busca: um item por nome+unidade, da lista mais recente.
+        <FlatList
+          style={styles.subContent}
+          contentContainerStyle={styles.subContentPad}
+          keyboardShouldPersistTaps="handled"
+          data={results}
+          keyExtractor={e => e.key}
+          ListEmptyComponent={<Text style={styles.subEmpty}>{t.inheritItems.noResults}</Text>}
+          renderItem={({ item: e }) => {
+            const dup = isDup(e);
+            const checked = !!selected[pickKey(e)];
+            return (
+              <TouchableOpacity
+                style={[styles.pickRow, checked && styles.pickRowChecked, dup && styles.pickRowDisabled]}
+                disabled={dup}
+                onPress={() => toggle({ name: e.name, quantity: e.quantity, unit: e.unit })}
+                activeOpacity={0.7}>
+                <View style={[styles.checkboxView, { marginHorizontal: 0 }, checked && styles.checkboxViewChecked]}>
+                  {checked && <Text style={styles.checkboxMark}>✓</Text>}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.pickName} numberOfLines={1}>{e.name}</Text>
+                  <Text style={styles.pickSource} numberOfLines={1}>
+                    {t.inheritItems.lastIn(e.lastListName, formatShortDate(e.lastDate))}
+                    {e.lastArchived ? ` · ${t.inheritItems.archivedTag}` : ''}
+                  </Text>
+                </View>
+                <Text style={styles.pickMeta}>{dup ? t.inheritItems.alreadyInList : qtyLabel(e)}</Text>
+              </TouchableOpacity>
+            );
+          }}
+        />
+      ) : (
+        // NÍVEL 1 — lista de listas (FlatList: centenas de listas com o Fake user).
+        <FlatList
+          style={styles.subContent}
+          contentContainerStyle={styles.subContentPad}
+          keyboardShouldPersistTaps="handled"
+          data={sourceLists}
+          keyExtractor={l => String(l.id)}
+          ListHeaderComponent={sourceLists.length > 0
+            ? <Text style={styles.subSectionLabel}>{t.inheritItems.browseTitle}</Text>
+            : null}
+          ListEmptyComponent={<Text style={styles.subEmpty}>{t.inheritItems.empty}</Text>}
+          renderItem={({ item: l }) => {
+            const n = countSelectedInList(l);
+            return (
+              <TouchableOpacity style={styles.subListRow} activeOpacity={0.7} onPress={() => setOpenListId(l.id)}>
+                <View style={styles.subListInfo}>
+                  <Text style={styles.subListName} numberOfLines={1}>{l.name}</Text>
+                  <Text style={styles.subListMeta}>
+                    {t.inheritItems.itemCount(l.items.length)}
+                    {l.isArchived ? ` · ${t.inheritItems.archivedTag}` : ''}
+                  </Text>
+                </View>
+                {n > 0 && (
+                  <View style={styles.subListBadge}>
+                    <Text style={styles.subListBadgeText}>{n}</Text>
+                  </View>
+                )}
+                <Text style={styles.subListChevron}>›</Text>
+              </TouchableOpacity>
+            );
+          }}
+        />
+      )}
+
+      {footer(onCancel, t.common.cancel)}
 
       {/* NÍVEL 2 — itens de UMA lista, sobreposto em tela cheia. View comum (não
-          Modal — ScrollView/FlatList dentro de Modal não rola no Android, ver
-          CLAUDE.md), e o Nível 1 continua montado por baixo. */}
+          Modal — FlatList dentro de Modal não rola no Android, ver CLAUDE.md). */}
       {openList && (
         <View style={styles.subOverlay}>
           <View style={globalStyles.header}>
-            <Text style={globalStyles.headerTitle} numberOfLines={1}>{openList.name}</Text>
-            <TouchableOpacity style={styles.subBackBtn} onPress={() => setOpenListId(null)}>
-              <Text style={styles.subBackText}>‹</Text>
-            </TouchableOpacity>
+            <HeaderRow onBack={() => setOpenListId(null)}>
+              <Text style={globalStyles.headerTitle} numberOfLines={1}>{openList.name}</Text>
+            </HeaderRow>
           </View>
 
-          <View style={styles.subGroupHeaderRow}>
+          <View style={[styles.subGroupHeaderRow, { marginHorizontal: 16 }]}>
             <Text style={styles.subListMeta}>{t.inheritItems.itemCount(openList.items.length)}</Text>
             <TouchableOpacity onPress={() => toggleAll(openList)}>
               <Text style={styles.subSelectAll}>{t.inheritItems.selectAll}</Text>
@@ -745,174 +797,27 @@ function InheritItemsView({ sourceLists, existingItems, onCancel, onConfirm }: I
             data={openList.items}
             keyExtractor={it => String(it.id)}
             renderItem={({ item: it }) => {
-              const key = `${openList.id}::${it.id}`;
               const dup = isDup(it);
-              const checked = !!selected[key];
+              const checked = !!selected[pickKey(it)];
               return (
                 <TouchableOpacity
                   style={[styles.pickRow, checked && styles.pickRowChecked, dup && styles.pickRowDisabled]}
                   disabled={dup}
-                  onPress={() => toggle(openList.id, it)}
+                  onPress={() => toggle({ name: it.name, quantity: it.quantity, unit: it.unit })}
                   activeOpacity={0.7}>
                   <View style={[styles.checkboxView, { marginHorizontal: 0 }, checked && styles.checkboxViewChecked]}>
                     {checked && <Text style={styles.checkboxMark}>✓</Text>}
                   </View>
                   <Text style={styles.pickName} numberOfLines={1}>{it.name}</Text>
-                  <Text style={styles.pickMeta}>
-                    {dup
-                      ? t.itemSearch.alreadyInList
-                      : it.unit === TASK_UNIT
-                        ? t.units.tarefa
-                        : `${it.quantity}${it.unit && it.unit !== 'unidade' ? ' ' + it.unit : ''}`}
-                  </Text>
+                  <Text style={styles.pickMeta}>{dup ? t.inheritItems.alreadyInList : qtyLabel(it)}</Text>
                 </TouchableOpacity>
               );
             }}
           />
 
-          <View style={styles.subFooter}>
-            <TouchableOpacity
-              style={[globalStyles.buttonPrimary, chosen.length === 0 && { opacity: 0.4 }]}
-              disabled={chosen.length === 0}
-              onPress={confirm}>
-              <Text style={globalStyles.buttonPrimaryText}>{t.inheritItems.add(chosen.length)}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[globalStyles.buttonSecondary, { marginTop: 8 }]} onPress={() => setOpenListId(null)}>
-              <Text style={globalStyles.buttonSecondaryText}>{t.common.back}</Text>
-            </TouchableOpacity>
-          </View>
+          {footer(() => setOpenListId(null), t.common.back)}
         </View>
       )}
-    </View>
-  );
-}
-
-// ===========================
-// SUB-TELA: BUSCAR ITENS (varre as listas ativas + arquivadas do usuário)
-// ===========================
-export interface PoolItem { name: string; unit: string | null }
-
-interface SearchItemsViewProps {
-  pool: PoolItem[];
-  existingItems: ListItem[];
-  onCancel: () => void;
-  onConfirm: (items: ListItem[]) => void;
-}
-
-function SearchItemsView({ pool, existingItems, onCancel, onConfirm }: SearchItemsViewProps) {
-  const { colors, globalStyles } = useTheme();
-  const { t } = useLanguage();
-  const styles = useMemo(() => createStyles(colors), [colors]);
-  const searchRef = useRef<TextInput>(null);
-
-  const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<Record<string, PoolItem>>({});
-
-  useEffect(() => {
-    const h = BackHandler.addEventListener('hardwareBackPress', () => { onCancel(); return true; });
-    const focusTimer = setTimeout(() => searchRef.current?.focus(), 150);
-    return () => { h.remove(); clearTimeout(focusTimer); };
-  }, [onCancel]);
-
-  const key = (e: PoolItem) => `${normText(e.name)}::${e.unit ?? ''}`;
-  const inList = (e: PoolItem) => existingItems.some(x =>
-    normText(x.name) === normText(e.name) && (x.unit ?? 'unidade') === (e.unit ?? 'unidade'));
-
-  const results = useMemo(() => {
-    const q = normText(query);
-    return pool
-      .filter(e => !q || normText(e.name).includes(q))
-      .slice(0, 80);
-  }, [pool, query]);
-
-  const chosen = Object.values(selected);
-
-  const toggle = (e: PoolItem) => {
-    if (inList(e)) return;
-    setSelected(prev => {
-      const next = { ...prev };
-      if (next[key(e)]) delete next[key(e)]; else next[key(e)] = e;
-      return next;
-    });
-  };
-
-  const confirm = () => {
-    onConfirm(chosen.map(e => ({
-      id: nextId(),
-      name: e.name,
-      quantity: 1,
-      unit: e.unit,
-      isChecked: false,
-      price: null,
-      priceType: 'unit' as const,
-    })));
-  };
-
-  return (
-    <View style={styles.subScreen}>
-      <View style={globalStyles.header}>
-        <Text style={globalStyles.headerTitle}>{t.itemSearch.title}</Text>
-        <TouchableOpacity style={styles.subBackBtn} onPress={onCancel}>
-          <Text style={styles.subBackText}>‹</Text>
-        </TouchableOpacity>
-      </View>
-
-      <TextInput
-        ref={searchRef}
-        style={styles.searchInput}
-        value={query}
-        onChangeText={setQuery}
-        placeholder={t.itemSearch.placeholder}
-        placeholderTextColor={colors.textSecondary}
-      />
-
-      <ScrollView
-        style={styles.subContent}
-        contentContainerStyle={styles.subContentPad}
-        keyboardShouldPersistTaps="handled">
-        {pool.length === 0 ? (
-          <Text style={styles.subEmpty}>{t.itemSearch.empty}</Text>
-        ) : results.length === 0 ? (
-          <Text style={styles.subEmpty}>{t.itemSearch.noResults}</Text>
-        ) : (
-          results.map(e => {
-            const already = inList(e);
-            const checked = !!selected[key(e)];
-            return (
-              <TouchableOpacity
-                key={key(e)}
-                style={[styles.pickRow, checked && styles.pickRowChecked, already && styles.pickRowDisabled]}
-                disabled={already}
-                onPress={() => toggle(e)}
-                activeOpacity={0.7}>
-                <View style={[styles.checkboxView, { marginHorizontal: 0 }, checked && styles.checkboxViewChecked]}>
-                  {checked && <Text style={styles.checkboxMark}>✓</Text>}
-                </View>
-                <Text style={styles.pickName} numberOfLines={1}>{e.name}</Text>
-                <Text style={styles.pickMeta}>
-                  {already
-                    ? t.itemSearch.alreadyInList
-                    : e.unit === TASK_UNIT
-                      ? t.units.tarefa
-                      : (e.unit && e.unit !== 'unidade' ? e.unit : '')}
-                </Text>
-              </TouchableOpacity>
-            );
-          })
-        )}
-      </ScrollView>
-
-      <View style={styles.subFooter}>
-        <TouchableOpacity
-          style={[globalStyles.buttonPrimary, chosen.length === 0 && { opacity: 0.4 }]}
-          disabled={chosen.length === 0}
-          onPress={confirm}>
-          <Text style={globalStyles.buttonPrimaryText}>{t.itemSearch.add(chosen.length)}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[globalStyles.buttonSecondary, { marginTop: 8 }]} onPress={onCancel}>
-          <Text style={globalStyles.buttonSecondaryText}>{t.common.cancel}</Text>
-        </TouchableOpacity>
-      </View>
     </View>
   );
 }
@@ -947,7 +852,7 @@ export function ShoppingListScreen({ list, onBack, onUpdate, allLists = [], onNa
 
   const [showAddItem, setShowAddItem] = useState(false);
   const [editingItem, setEditingItem] = useState<ListItem | null>(null);
-  const [subView, setSubView] = useState<null | 'inherit' | 'search'>(null);
+  const [subView, setSubView] = useState<null | 'inherit'>(null);
   const [showNotes, setShowNotes] = useState(false);
   const [notesText, setNotesText] = useState(list.notes ?? '');
   const notesRef = useRef(notesText);
@@ -975,19 +880,6 @@ export function ShoppingListScreen({ list, onBack, onUpdate, allLists = [], onNa
       onUpdate({ ...listRef.current, notes: text });
     }, 600);
   };
-
-  // Pool para "Buscar itens": nomes distintos das listas do próprio usuário
-  // (ativas + arquivadas), nunca de listas compartilhadas comigo.
-  const itemPool = useMemo<PoolItem[]>(() => {
-    const map = new Map<string, PoolItem>();
-    allLists.filter(l => !l.isSharedWithMe).forEach(l =>
-      l.items.forEach(it => {
-        const k = `${normText(it.name)}::${it.unit ?? ''}`;
-        if (!map.has(k) && it.name.trim()) map.set(k, { name: it.name, unit: it.unit });
-      }),
-    );
-    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
-  }, [allLists]);
 
   const inheritSources = useMemo(
     () => allLists.filter(l => l.id !== list.id && !l.isSharedWithMe && l.items.length > 0),
@@ -1155,17 +1047,8 @@ export function ShoppingListScreen({ list, onBack, onUpdate, allLists = [], onNa
   if (subView === 'inherit') {
     return (
       <InheritItemsView
-        sourceLists={inheritSources}
-        existingItems={list.items}
-        onCancel={() => setSubView(null)}
-        onConfirm={(items) => { addItems(items); setSubView(null); }}
-      />
-    );
-  }
-  if (subView === 'search') {
-    return (
-      <SearchItemsView
-        pool={itemPool}
+        allLists={allLists}
+        currentListId={list.id}
         existingItems={list.items}
         onCancel={() => setSubView(null)}
         onConfirm={(items) => { addItems(items); setSubView(null); }}
@@ -1177,6 +1060,7 @@ export function ShoppingListScreen({ list, onBack, onUpdate, allLists = [], onNa
     <View style={globalStyles.screen}>
       {/* HEADER — nome da lista como título (L6: toque para editar); swipe para navegar (L5) */}
       <View style={globalStyles.header} {...(!editingName && onNavigateToList ? headerPanResponder.panHandlers : {})}>
+        <HeaderRow onBack={onBack} onMenu={onOpenSettings}>
         {editingName ? (
           <TextInput
             style={[globalStyles.headerTitle, { padding: 0, width: '100%', textAlign: 'center' }]}
@@ -1197,16 +1081,10 @@ export function ShoppingListScreen({ list, onBack, onUpdate, allLists = [], onNa
             </Animated.Text>
           </TouchableOpacity>
         )}
+        </HeaderRow>
         <Text style={globalStyles.headerSubtitle}>
           {t.lists.headerCount(checkedItems.length, list.items.length)}
         </Text>
-        {onOpenSettings && (
-          <TouchableOpacity style={styles.menuBtn} onPress={onOpenSettings}>
-            <View style={styles.menuBtnBar} />
-            <View style={styles.menuBtnBar} />
-            <View style={styles.menuBtnBar} />
-          </TouchableOpacity>
-        )}
       </View>
 
       {/* Título da seção */}
@@ -1353,9 +1231,9 @@ export function ShoppingListScreen({ list, onBack, onUpdate, allLists = [], onNa
         <View style={styles.bottomContainer}>
           <View style={styles.addItemSection}>
             <TouchableOpacity
-              style={globalStyles.buttonSecondary}
+              style={globalStyles.buttonPrimary}
               onPress={() => { onArchive(); onBack(); }}>
-              <Text style={globalStyles.buttonSecondaryText}>{t.lists.archiveBtn}</Text>
+              <Text style={globalStyles.buttonPrimaryText}>{t.lists.archiveBtn}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -1371,7 +1249,6 @@ export function ShoppingListScreen({ list, onBack, onUpdate, allLists = [], onNa
           existingItems={list.items}
           canInherit={inheritSources.length > 0}
           onOpenInherit={() => setSubView('inherit')}
-          onOpenSearch={() => setSubView('search')}
           onClose={() => { setShowAddItem(false); setEditingItem(null); }}
           onSave={(item) => editingItem ? updateItem(item) : addItem(item)}
         />
@@ -1386,8 +1263,15 @@ export function ShoppingListScreen({ list, onBack, onUpdate, allLists = [], onNa
         statusBarTranslucent
         onShow={focusAfterShow(notesInputRef)}
         onRequestClose={() => { saveNotes(); setShowNotes(false); }}>
+        {/* Ancorado no topo, como o Adicionar item: centralizado, o teclado
+            cobria o bloco. O campo tem altura máxima e rola por dentro quando
+            o texto não cabe. */}
         <TouchableOpacity
-          style={[globalStyles.modalOverlay, { width: winW, height: winH }]}
+          style={[globalStyles.modalOverlay, {
+            width: winW, height: winH,
+            justifyContent: 'flex-start',
+            paddingTop: HEADER_TOP_PADDING + 8,
+          }]}
           activeOpacity={1}
           onPress={() => { saveNotes(); setShowNotes(false); }}>
           <TouchableOpacity activeOpacity={1} style={globalStyles.modalContent} onPress={() => {}}>
@@ -1396,7 +1280,8 @@ export function ShoppingListScreen({ list, onBack, onUpdate, allLists = [], onNa
             </Text>
             <TextInput
               ref={notesInputRef}
-              style={[styles.notesInput, { minHeight: 160, maxHeight: 280 }]}
+              style={[styles.notesInput, { minHeight: 120, maxHeight: Math.round(winH * 0.25) }]}
+              scrollEnabled
               value={notesText}
               onChangeText={handleNotesChange}
               multiline

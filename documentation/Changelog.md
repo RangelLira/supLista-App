@@ -7,6 +7,33 @@ concluídas do Roadmap vêm para cá. Nenhuma versão chegou à produção até
 Categorias: Adicionado · Alterado · Corrigido · Removido
 -->
 
+## 1.2.1 (versionCode 20) — 2026-12-04
+
+Enviada ao teste fechado.
+
+### Alterado
+- Cabeçalho: seta ‹, título e menu hambúrguer na mesma linha, com o mesmo
+  tamanho (componente `HeaderRow`). A seta aparece em todas as telas de
+  Configurações e no detalhe da lista, e volta uma tela, como o voltar do
+  Android. O hambúrguer abre Configurações e, dentro delas, volta para Listas.
+- "Habilitar compartilhamento" passa a "Ativar compartilhamento" (pt/es).
+- Botão **Arquivar** (rodapé da lista concluída) na cor do tema; antes era
+  cinza claro e parecia desativado.
+- **Herdar itens** e **Buscar itens** viraram um botão só, "Herdar itens de
+  outras listas" (D-025): busca no topo + navegação por lista; copia sem preço.
+- Anotações ancoradas no topo (o teclado cobria) e com rolagem quando o texto
+  não cabe.
+- Compartilhar: botão Fechar na cor do tema; ícones de pessoa vetoriais e
+  menores, na cor do tema (antes emoji azul), também no card da lista.
+- Sobre: sem a frase "Faça suas próprias escolhas", conteúdo mais acima e
+  mesmo espaço entre rótulo e conteúdo em "Desenvolvido por" e "Contato".
+- Arquivo: subtítulo "Histórico das suas listas".
+- Botão "Voltar" sem a seta "←".
+
+### Adicionado
+- **Busca no Arquivo de Listas** (D-024): pelo nome da lista ou do item; itens
+  mostram em quais listas apareceram, quando e quanto custaram.
+
 ## 1.2.0 (versionCode 19) — 2026-12-04
 
 Enviada ao teste fechado. Junta as Fases A e B, que estavam na `main` sem

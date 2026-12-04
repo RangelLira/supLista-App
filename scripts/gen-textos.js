@@ -12,6 +12,7 @@ const end = src.indexOf('\n} as const;', start) + '\n} as const;'.length;
 const snippet = src.slice(start, end).replace('const translations', 'var translations') + '\nmodule.exports = translations;';
 const js = ts.transpileModule(snippet, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019 } }).outputText;
 const m = { exports: {} };
+// eslint-disable-next-line no-new-func -- avalia o dicionário do próprio projeto
 new Function('module', 'exports', js)(m, m.exports);
 const T = m.exports;
 
@@ -42,7 +43,7 @@ const cell = s => s.replace(/\|/g, '\\|').replace(/\n/g, ' ↵ ');
 
 const L = [];
 const A = s => L.push(s);
-A('# Textos do app — supLista 1.2.0 (para revisão)');
+A('# Textos do app — supLista 1.2.1 (para revisão)');
 A('');
 A('Levantado do dicionário (`src/contexts/LanguageContext.tsx`) em 2026-12-04.');
 A('Cada linha mostra a chave e o texto em português, inglês e espanhol.');

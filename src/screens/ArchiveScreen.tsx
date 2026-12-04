@@ -1,19 +1,27 @@
 // ===========================
 // TELA: ARQUIVO DE LISTAS  (Configurações › Arquivo de Listas)
 // ===========================
-// Mostra as listas arquivadas como cards (igual à tela inicial), mas SEM abrir:
+// Histórico de consulta (D-024). Os cards NÃO abrem:
 //   swipe →  recupera (volta à tela principal como concluída)
 //   swipe ←  exclui definitivo
+// Busca no topo (só pelo nome): resultado em duas seções separadas —
+//   Listas: as de nome parecido, com os mesmos gestos;
+//   Itens:  agrupados pelo nome, cada linha = lista · data · quantidade · valor
+//           pago. Só informação: sem toque, sem gesto.
 // Só o dono arquiva; então aqui nunca aparece lista compartilhada comigo.
 
-import React, { useMemo } from 'react';
-import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Text } from '../components/AppText';
+import React, { useMemo, useState } from 'react';
+import { Alert, FlatList, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../components/AppText';
+import HeaderRow from '../components/HeaderRow';
 import SwipeRow from '../components/SwipeRow';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { darkColors, HEADER_TOP_PADDING } from '../styles/theme';
-import { ShoppingList } from '../types';
+import { darkColors } from '../styles/theme';
+import { ShoppingList, TASK_UNIT } from '../types';
+import { formatShortDate } from '../utils/dateUtils';
+import { ItemHistoryGroup, searchArchive } from '../utils/itemHistory';
+import { formatMoney } from '../utils/priceUtils';
 
 interface Props {
   lists: ShoppingList[];
@@ -23,17 +31,17 @@ interface Props {
   onGoHome: () => void;
 }
 
-const fmtDate = (iso?: string | null) => {
-  if (!iso) return '';
-  const d = new Date(iso);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
-};
+// Linhas da FlatList: o arquivo inteiro ou o resultado da busca.
+type Row =
+  | { kind: 'section'; key: string; title: string }
+  | { kind: 'list'; key: string; list: ShoppingList }
+  | { kind: 'item'; key: string; group: ItemHistoryGroup };
 
 export default function ArchiveScreen({ lists, onUnarchive, onDelete, onBack, onGoHome }: Props) {
   const { colors, globalStyles } = useTheme();
   const { t } = useLanguage();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const [query, setQuery] = useState('');
 
   const archived = useMemo(
     () => lists
@@ -41,6 +49,22 @@ export default function ArchiveScreen({ lists, onUnarchive, onDelete, onBack, on
       .sort((a, b) => Date.parse(b.archivedAt ?? '') - Date.parse(a.archivedAt ?? '')),
     [lists],
   );
+
+  const searching = query.trim().length > 0;
+  const rows = useMemo<Row[]>(() => {
+    if (!searching) return archived.map(l => ({ kind: 'list', key: `l${l.id}`, list: l }));
+    const r = searchArchive(lists, query);
+    const out: Row[] = [];
+    if (r.lists.length) {
+      out.push({ kind: 'section', key: 'sl', title: t.archive.sectionLists(r.lists.length) });
+      r.lists.forEach(l => out.push({ kind: 'list', key: `l${l.id}`, list: l }));
+    }
+    if (r.items.length) {
+      out.push({ kind: 'section', key: 'si', title: t.archive.sectionItems(r.items.length) });
+      r.items.forEach(g => out.push({ kind: 'item', key: `i${g.key}`, group: g }));
+    }
+    return out;
+  }, [searching, archived, lists, query, t]);
 
   const confirmDelete = (list: ShoppingList) => {
     Alert.alert(
@@ -53,19 +77,64 @@ export default function ArchiveScreen({ lists, onUnarchive, onDelete, onBack, on
     );
   };
 
+  const qty = (quantity: number, unit: string | null) =>
+    unit === TASK_UNIT
+      ? t.units.tarefa
+      : `${quantity}${unit && unit !== 'unidade' ? ' ' + (t.units[unit as keyof typeof t.units] ?? unit) : ''}`;
+
+  const renderRow = ({ item: row }: { item: Row }) => {
+    if (row.kind === 'section') {
+      return <Text style={styles.section}>{row.title}</Text>;
+    }
+    if (row.kind === 'list') {
+      const list = row.list;
+      return (
+        <SwipeRow
+          style={{ marginBottom: 10 }}
+          rightIcon="↩"
+          rightColor={colors.primary}
+          leftIcon="🗑️"
+          leftColor={colors.danger}
+          onSwipeRight={() => onUnarchive(list.id)}
+          onSwipeLeft={() => confirmDelete(list)}>
+          <View style={styles.card}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardName} numberOfLines={1}>{list.name}</Text>
+              <Text style={styles.cardMeta}>
+                {t.archive.itemCount(list.items.length)}
+                {list.archivedAt ? ` · ${t.archive.archivedOn(formatShortDate(list.archivedAt))}` : ''}
+              </Text>
+            </View>
+          </View>
+        </SwipeRow>
+      );
+    }
+    const g = row.group;
+    return (
+      <View style={styles.itemCard}>
+        <Text style={styles.itemName} numberOfLines={1}>{g.name}</Text>
+        {g.occurrences.map((o, i) => (
+          <View key={`${o.listId}-${i}`} style={styles.occRow}>
+            <Text style={styles.occList} numberOfLines={1}>
+              {o.listName} · {formatShortDate(o.date)}
+            </Text>
+            <Text style={styles.occQty}>{qty(o.quantity, o.unit)}</Text>
+            <Text style={[styles.occPaid, o.paid === null && styles.occNoPrice]}>
+              {o.paid === null ? t.archive.noPrice : formatMoney(o.paid)}
+            </Text>
+          </View>
+        ))}
+      </View>
+    );
+  };
+
   return (
     <View style={globalStyles.screen}>
       <View style={globalStyles.header}>
-        <TouchableOpacity style={styles.back} onPress={onBack}>
-          <Text style={styles.backText}>‹</Text>
-        </TouchableOpacity>
-        <Text style={globalStyles.headerTitle}>{t.archive.title}</Text>
+        <HeaderRow onBack={onBack} onMenu={onGoHome}>
+          <Text style={globalStyles.headerTitle}>{t.archive.title}</Text>
+        </HeaderRow>
         <Text style={globalStyles.headerSubtitle}>{t.archive.subtitle}</Text>
-        <TouchableOpacity style={styles.menuBtn} onPress={onGoHome}>
-          <View style={styles.menuBtnBar} />
-          <View style={styles.menuBtnBar} />
-          <View style={styles.menuBtnBar} />
-        </TouchableOpacity>
       </View>
 
       {archived.length === 0 ? (
@@ -75,30 +144,27 @@ export default function ArchiveScreen({ lists, onUnarchive, onDelete, onBack, on
           <Text style={styles.emptyHint}>{t.archive.emptyHint}</Text>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={globalStyles.scrollContent}>
-          {archived.map(list => (
-            <SwipeRow
-              key={list.id}
-              style={{ marginBottom: 10 }}
-              rightIcon="↩"
-              rightColor={colors.primary}
-              leftIcon="🗑️"
-              leftColor={colors.danger}
-              onSwipeRight={() => onUnarchive(list.id)}
-              onSwipeLeft={() => confirmDelete(list)}>
-              <View style={styles.card}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.cardName} numberOfLines={1}>{list.name}</Text>
-                  <Text style={styles.cardMeta}>
-                    {t.archive.itemCount(list.items.length)}
-                    {list.archivedAt ? ` · ${t.archive.archivedOn(fmtDate(list.archivedAt))}` : ''}
-                  </Text>
-                </View>
-              </View>
-            </SwipeRow>
-          ))}
-          <Text style={styles.hint}>{t.archive.swipeHint}</Text>
-        </ScrollView>
+        <>
+          <TextInput
+            style={styles.search}
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t.archive.searchPlaceholder}
+            placeholderTextColor={colors.textSecondary}
+            returnKeyType="search"
+          />
+          <FlatList
+            data={rows}
+            keyExtractor={r => r.key}
+            renderItem={renderRow}
+            contentContainerStyle={styles.listContent}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={<Text style={styles.noResults}>{t.archive.noResults}</Text>}
+            ListFooterComponent={!searching || rows.some(r => r.kind === 'list')
+              ? <Text style={styles.hint}>{t.archive.swipeHint}</Text>
+              : null}
+          />
+        </>
       )}
     </View>
   );
@@ -106,10 +172,27 @@ export default function ArchiveScreen({ lists, onUnarchive, onDelete, onBack, on
 
 function createStyles(c: typeof darkColors) {
   return StyleSheet.create({
-    back: { position: 'absolute', left: 12, top: HEADER_TOP_PADDING + 2, padding: 8, zIndex: 1 },
-    backText: { color: 'white', fontSize: 30, fontWeight: '600', lineHeight: 32 },
-    menuBtn: { position: 'absolute', right: 20, top: HEADER_TOP_PADDING + 8, padding: 6, gap: 4 },
-    menuBtnBar: { width: 22, height: 2.5, borderRadius: 1.5, backgroundColor: 'white' },
+    search: {
+      backgroundColor: c.bgCard,
+      borderWidth: 1,
+      borderColor: c.border,
+      borderRadius: 8,
+      padding: 12,
+      color: c.textPrimary,
+      fontSize: 16,
+      margin: 16,
+      marginBottom: 4,
+    },
+    listContent: { padding: 16, paddingTop: 12, paddingBottom: 100 },
+    section: {
+      color: c.textSecondary,
+      fontSize: 12,
+      fontWeight: '700',
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
+      marginTop: 4,
+      marginBottom: 8,
+    },
 
     card: {
       backgroundColor: c.bgCard,
@@ -124,7 +207,23 @@ function createStyles(c: typeof darkColors) {
     cardName: { color: c.textPrimary, fontSize: 15, fontWeight: '600' },
     cardMeta: { color: c.textSecondary, fontSize: 12, marginTop: 3 },
 
+    // Item do histórico: só leitura (sem borda de card "tocável").
+    itemCard: {
+      backgroundColor: c.bgSecondary,
+      borderRadius: 10,
+      paddingVertical: 10,
+      paddingHorizontal: 14,
+      marginBottom: 8,
+    },
+    itemName: { color: c.textPrimary, fontSize: 15, fontWeight: '600', marginBottom: 4 },
+    occRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 3 },
+    occList: { flex: 1, color: c.textSecondary, fontSize: 13 },
+    occQty: { color: c.textSecondary, fontSize: 13 },
+    occPaid: { color: c.success, fontSize: 13, fontWeight: '600', minWidth: 72, textAlign: 'right' },
+    occNoPrice: { color: c.textMuted, fontWeight: '400' },
+
     hint: { color: c.textMuted, fontSize: 12, textAlign: 'center', marginTop: 12 },
+    noResults: { color: c.textSecondary, fontSize: 14, textAlign: 'center', marginTop: 40 },
 
     empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
     emptyIcon: { fontSize: 56, marginBottom: 16 },

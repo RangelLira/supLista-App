@@ -13,12 +13,13 @@ import {
   View,
 } from 'react-native';
 import { Text, TextInput } from '../components/AppText';
+import HeaderRow from '../components/HeaderRow';
 import Svg, { Path } from 'react-native-svg';
 import DeviceInfo from 'react-native-device-info';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ThemeType, useTheme } from '../contexts/ThemeContext';
 import { useFirebase } from '../contexts/FirebaseContext';
-import { AccentColor, ACCENT_PRESETS, HEADER_TOP_PADDING } from '../styles/theme';
+import { AccentColor, ACCENT_PRESETS } from '../styles/theme';
 import { loadSettings, saveSettings } from '../utils/storage';
 import { propagateDisplayName, setUserDisplayName } from '../utils/firestore';
 import { termsOfService } from '../content/termsOfService';
@@ -114,15 +115,10 @@ export default function SettingsScreen({ onChangeUserName, onGoHome, onOpenArchi
     return (
       <View style={globalStyles.screen}>
         <View style={globalStyles.header}>
-          <Text style={globalStyles.headerTitle}>{t.settings.title}</Text>
+          <HeaderRow onBack={onGoHome} onMenu={onGoHome}>
+            <Text style={globalStyles.headerTitle}>{t.settings.title}</Text>
+          </HeaderRow>
           <Text style={globalStyles.headerSubtitle}>{t.settings.subtitle}</Text>
-          {onGoHome && (
-            <TouchableOpacity style={styles.menuBtn} onPress={onGoHome}>
-              <View style={styles.menuBtnBar} />
-              <View style={styles.menuBtnBar} />
-              <View style={styles.menuBtnBar} />
-            </TouchableOpacity>
-          )}
         </View>
 
         <ScrollView contentContainerStyle={globalStyles.scrollContent}>
@@ -155,15 +151,10 @@ export default function SettingsScreen({ onChangeUserName, onGoHome, onOpenArchi
     return (
       <View style={globalStyles.screen}>
         <View style={globalStyles.header}>
-          <Text style={globalStyles.headerTitle}>{t.settings.menuProfile}</Text>
+          <HeaderRow onBack={() => setSubScreen(null)} onMenu={onGoHome}>
+            <Text style={globalStyles.headerTitle}>{t.settings.menuProfile}</Text>
+          </HeaderRow>
           <Text style={globalStyles.headerSubtitle}>{t.settings.menuProfileSubtitle}</Text>
-          {onGoHome && (
-            <TouchableOpacity style={styles.menuBtn} onPress={onGoHome}>
-              <View style={styles.menuBtnBar} />
-              <View style={styles.menuBtnBar} />
-              <View style={styles.menuBtnBar} />
-            </TouchableOpacity>
-          )}
         </View>
 
         <ScrollView contentContainerStyle={globalStyles.scrollContent}>
@@ -259,15 +250,10 @@ export default function SettingsScreen({ onChangeUserName, onGoHome, onOpenArchi
     return (
       <View style={globalStyles.screen}>
         <View style={globalStyles.header}>
-          <Text style={globalStyles.headerTitle}>{t.settings.menuOptions}</Text>
+          <HeaderRow onBack={() => setSubScreen(null)} onMenu={onGoHome}>
+            <Text style={globalStyles.headerTitle}>{t.settings.menuOptions}</Text>
+          </HeaderRow>
           <Text style={globalStyles.headerSubtitle}>{t.settings.menuOptionsSubtitle}</Text>
-          {onGoHome && (
-            <TouchableOpacity style={styles.menuBtn} onPress={onGoHome}>
-              <View style={styles.menuBtnBar} />
-              <View style={styles.menuBtnBar} />
-              <View style={styles.menuBtnBar} />
-            </TouchableOpacity>
-          )}
         </View>
 
         <ScrollView contentContainerStyle={globalStyles.scrollContent}>
@@ -349,15 +335,10 @@ export default function SettingsScreen({ onChangeUserName, onGoHome, onOpenArchi
     return (
       <View style={globalStyles.screen}>
         <View style={globalStyles.header}>
-          <Text style={globalStyles.headerTitle}>{t.settings.menuShare}</Text>
+          <HeaderRow onBack={() => setSubScreen(null)} onMenu={onGoHome}>
+            <Text style={globalStyles.headerTitle}>{t.settings.menuShare}</Text>
+          </HeaderRow>
           <Text style={globalStyles.headerSubtitle}>{t.settings.menuShareSubtitle}</Text>
-          {onGoHome && (
-            <TouchableOpacity style={styles.menuBtn} onPress={onGoHome}>
-              <View style={styles.menuBtnBar} />
-              <View style={styles.menuBtnBar} />
-              <View style={styles.menuBtnBar} />
-            </TouchableOpacity>
-          )}
         </View>
         <SharingScreen />
       </View>
@@ -379,7 +360,9 @@ export default function SettingsScreen({ onChangeUserName, onGoHome, onOpenArchi
     return (
       <View style={globalStyles.screen}>
         <View style={globalStyles.header}>
-          <Text style={globalStyles.headerTitle}>{t.onboarding.termsTitle}</Text>
+          <HeaderRow onBack={() => setShowTerms(false)} onMenu={onGoHome}>
+            <Text style={globalStyles.headerTitle}>{t.onboarding.termsTitle}</Text>
+          </HeaderRow>
         </View>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.termsScrollContent}>
           <Text style={styles.termsText}>
@@ -402,22 +385,16 @@ export default function SettingsScreen({ onChangeUserName, onGoHome, onOpenArchi
     return (
       <View style={globalStyles.screen}>
         <View style={globalStyles.header}>
-          <Text style={globalStyles.headerTitle}>{t.settings.menuAbout}</Text>
+          <HeaderRow onBack={() => setSubScreen(null)} onMenu={onGoHome}>
+            <Text style={globalStyles.headerTitle}>{t.settings.menuAbout}</Text>
+          </HeaderRow>
           <Text style={globalStyles.headerSubtitle}>{t.settings.menuAboutSubtitle}</Text>
-          {onGoHome && (
-            <TouchableOpacity style={styles.menuBtn} onPress={onGoHome}>
-              <View style={styles.menuBtnBar} />
-              <View style={styles.menuBtnBar} />
-              <View style={styles.menuBtnBar} />
-            </TouchableOpacity>
-          )}
         </View>
 
         <View style={styles.aboutContainer}>
           <View style={styles.aboutTop}>
             <Text style={styles.aboutAppName}>supLista</Text>
             <Text style={styles.aboutVersion}>{t.settings.aboutVersion(DeviceInfo.getVersion())}</Text>
-            <Text style={styles.aboutTagline}>{t.settings.aboutTagline}</Text>
 
             <View style={styles.aboutDivider} />
 
@@ -500,19 +477,6 @@ function createStyles(c: typeof import('../styles/theme').darkColors) { return S
   menuLabel: { color: c.textPrimary, fontSize: 16, fontWeight: '600' },
   menuSubtitle: { color: c.textSecondary, fontSize: 13, marginTop: 2 },
 
-  menuBtn: {
-    position: 'absolute',
-    right: 20,
-    top: HEADER_TOP_PADDING + 8,
-    padding: 6,
-    gap: 4,
-  },
-  menuBtnBar: {
-    width: 22,
-    height: 2.5,
-    borderRadius: 1.5,
-    backgroundColor: 'white',
-  },
 
   section: {
     backgroundColor: c.bgCard,
@@ -590,7 +554,7 @@ function createStyles(c: typeof import('../styles/theme').darkColors) { return S
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 32,
-    paddingTop: 48,
+    paddingTop: 24,
     paddingBottom: 56,
   },
   aboutTop: {
@@ -606,13 +570,6 @@ function createStyles(c: typeof import('../styles/theme').darkColors) { return S
   aboutVersion: {
     color: c.textSecondary,
     fontSize: 16,
-    marginBottom: 8,
-  },
-  aboutTagline: {
-    color: c.textMuted,
-    fontSize: 14,
-    fontStyle: 'italic',
-    textAlign: 'center',
   },
   aboutDivider: {
     width: '60%',
@@ -620,10 +577,11 @@ function createStyles(c: typeof import('../styles/theme').darkColors) { return S
     backgroundColor: c.border,
     marginVertical: 24,
   },
+  // Mesmo espaço entre o rótulo e o conteúdo em "Desenvolvido por" e "Contato".
   aboutLabel: {
     color: c.textSecondary,
     fontSize: 13,
-    marginBottom: 4,
+    marginBottom: 12,
   },
   aboutDeveloper: {
     color: c.primary,

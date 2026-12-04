@@ -235,3 +235,41 @@ D-001 a D-018 migradas em 2026-12-02 do PROJECT.md e do CLAUDE.md antigo
 - **Motivo:** com a tela girada o layout virava um caos (relato de
   2026-12-02); lista de mercado se usa em pé. Mesma solução do PureTuner.
 - **Consequências:** layout em paisagem só se um dia valer a pena.
+
+## D-024 — Arquivo de Listas é histórico de consulta
+
+- **Data:** 2026-12-04
+- **Status:** ✅ Vigente
+- **Decisão:** o Arquivo é um histórico. Os cards não abrem; os únicos gestos
+  continuam sendo recuperar a lista inteira (→) e excluir (←). No topo há uma
+  busca **só pelo nome** (sem acento/maiúscula), com resultado em duas
+  seções separadas: **Listas** (nome da lista) e **Itens** (agrupados pelo
+  nome; cada linha = lista · data da compra · quantidade · valor pago). As
+  linhas de item são só informação, sem toque nem gesto. Busca só nas listas
+  arquivadas. Data da compra = `completedAt` (senão `archivedAt`).
+- **Alternativas consideradas:** abrir a lista arquivada em modo leitura com
+  "Usar de novo"; buscar também por unidade ou preço.
+- **Motivo:** o Rangel quer o arquivo "como um arquivo mesmo": consultar
+  quando e quanto pagou, sem interação que confunda. Unidade e preço não têm
+  utilidade como termo de busca.
+- **Consequências:** fecha a ideia #17 na parte de histórico; comparar
+  gastos/preços continua como ideia futura. Lógica em `src/utils/itemHistory.ts`.
+
+## D-025 — Herdar itens e Buscar itens viram uma tela só
+
+- **Data:** 2026-12-04
+- **Status:** ✅ Vigente
+- **Decisão:** no Adicionar item há um único botão, **"Herdar itens de outras
+  listas"**. A tela tem busca no topo: vazia = escolher uma lista e marcar
+  itens; com texto = itens de todas as listas, um por nome+unidade (o mais
+  recente, com "lista · data" e a marca "arquivada"). Fonte: listas **ativas
+  e arquivadas** do próprio usuário, exceto a atual e as recebidas (D-004).
+  Copia nome, quantidade e unidade, desmarcado e **sem preço**.
+- **Alternativas consideradas:** manter os dois botões; herdar só do
+  arquivo; copiar o preço como referência.
+- **Motivo:** as duas telas faziam a mesma coisa (copiar itens) e dividiam o
+  espaço do modal. Só arquivo obrigaria a arquivar para reaproveitar. Preço
+  velho distorceria o total da compra; o preço antigo fica consultável no
+  Arquivo (D-024).
+- **Consequências:** fecha a ideia #8. Marcar o mesmo item pela busca e pela
+  lista conta uma vez só.

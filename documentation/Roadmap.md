@@ -8,11 +8,11 @@ Numeração (#) herdada do PROJECT.md (documentation/archive/), para rastrear.
 
 ## Estado atual
 
-04/12/2026 — versão **1.2.0 (versionCode 19)** gerada para o **teste
-fechado** (a 1.1.0 / vc18 é a que está lá; o teste anterior não reuniu
-testadores nem feedback). Nunca foi para produção. A 1.2.0 junta Fases A e
-B, ícone novo, tema grafite, trava em retrato e limite da fonte grande (ver
-`Changelog.md`).
+04/12/2026 — versão **1.2.1 (versionCode 20)** gerada para o **teste
+fechado** (substitui a 1.2.0 / vc19, gerada no mesmo dia). Nunca foi para produção. A 1.2.x junta Fases A e B, ícone novo, tema
+grafite, trava em retrato, limite da fonte grande, cabeçalho alinhado,
+Arquivo com busca (D-024) e Herdar itens unificado (D-025) — ver
+`Changelog.md`.
 
 O Google exige, para cada app de conta pessoal nova, **12 testadores por 14
 dias seguidos** no teste fechado antes de liberar a produção. O plano é
@@ -21,10 +21,10 @@ funcionar, repetir aqui.
 
 ## Próximas etapas
 
-1. 🔧 **Versão 1.2.0 (vc19) no teste fechado** — AAB gerado em 2026-12-04.
+1. 🔧 **Versão 1.2.1 (vc20) no teste fechado** — AAB gerado em 2026-12-04.
    **Falta:** Rangel subir no Console; testar o compartilhamento com os
    testadores (donos abrem primeiro, para migrar); revisar os textos
-   (`documentation/TextosDoApp.md`, pt/en/es, e apagar as 293 chaves sem uso
+   (`documentation/TextosDoApp.md`, pt/en/es, e apagar as 291 chaves sem uso
    que sobraram do app de origem). Histórico do plano aprovado em 2026-12-04:
    revisão no aparelho → fonte grande → fechar a Fase B (deploy das regras
    do Firestore + teste com os testadores que compartilham listas, D-022)
@@ -34,10 +34,10 @@ funcionar, repetir aqui.
    **Regras do Firestore publicadas em 2026-12-04** (projeto `supapps-bff09`).
    Efeito visto no aparelho do Rangel: as listas que **outros** compartilharam
    com ele (formato V1) sumiram da versão nova; voltam quando o dono abrir a
-   1.2.0, que migra para o V2. SHA da chave em uso na Play (SHA-1
+   1.2.x, que migra para o V2. SHA da chave em uso na Play (SHA-1
    `29:FA:6E…:CF:E0`, SHA-256 `9C:AA:F2…:06:5A`) **não estava** no Firebase:
    cadastrado em 2026-12-04 (agora são 4 SHA-1 e 4 SHA-256). Falta:
-   depois que todos atualizarem, criar/editar `config/app.minVersionCode = 19`
+   depois que todos atualizarem, criar/editar `config/app.minVersionCode = 20`
    no Console. Atenção: a 1.1.0 **não tem** o aviso de versão mínima (veio na
    Fase B); quem está nela precisa ser avisado pelo Rangel para atualizar. O
    `minVersionCode` só vale daqui para a frente.
@@ -55,8 +55,9 @@ funcionar, repetir aqui.
    mais de um, regras, tela de compartilhar com seleção múltipla, mostrar
    participantes. Limite de pessoas: **A DEFINIR** (sugestão: 5). Depende da Fase B.
 4. ⬜ **Publicação** — teste fechado com 12+ testadores por 14 dias, ficha
-   (categoria, classificação, Data safety), Play App Signing: cadastrar o
-   SHA-1/256 da Play no Firebase.
+   (categoria, classificação, Data safety). Play App Signing: SHA-1/256 da
+   chave da Play cadastrado no Firebase em 04/12 (faltava; por isso o login
+   Google falhava em quem instalou pela Play nos testes anteriores).
 
 ## Pendências fora do código
 
@@ -69,11 +70,9 @@ funcionar, repetir aqui.
 
 - **Acesso pelo navegador (estilo WhatsApp Web)** — expansão futura citada
   pelo Rangel (2026-12-02); exigiria versão web e, provavelmente, backend/API. **A DEFINIR.**
-- **Repensar o arquivamento (#17)** — hoje "mal aproveitado, pouco
-  intuitivo". Partir do ponto forte (mercado): histórico de compras, lista
-  recorrente, comparar gastos/preços.
+- **Comparar gastos e preços (resto da #17)** — o histórico com busca já
+  existe (D-024); falta comparar gastos por período e evolução de preço.
 - **QR Code da NFC-e (#16)** — ler o cupom para conferir a compra ou
   adicionar itens. O QR aponta para a página da SEFAZ (varia por estado,
   alguns com captcha); nomes abreviados exigem heurística; câmera e lib novas.
-- **Unificar Herdar itens e Buscar itens (#8)** numa tela só.
 - Total "previsto" (soma de todos os itens com preço) ao lado do total pego.

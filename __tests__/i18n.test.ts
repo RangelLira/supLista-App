@@ -33,7 +33,7 @@ describe('i18n — chaves iguais nos 3 idiomas', () => {
   });
 
   it('as chaves novas de "Sobre" existem nos 3', () => {
-    for (const key of ['aboutVersion', 'aboutTagline', 'aboutDevelopedBy', 'aboutViewTerms', 'aboutRights', 'termsCloseBtn']) {
+    for (const key of ['aboutVersion', 'aboutDevelopedBy', 'aboutViewTerms', 'aboutRights', 'termsCloseBtn']) {
       expect(pt).toContain(`settings.${key}`);
       expect(en).toContain(`settings.${key}`);
       expect(es).toContain(`settings.${key}`);

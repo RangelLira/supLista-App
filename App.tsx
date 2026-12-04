@@ -278,7 +278,7 @@ function AppContent() {
   };
 
   // Volta uma tela (mesmo efeito do botão físico voltar): desempilha o histórico
-  // ou cai em 'listas'. Usado pela hamburger de Configurações e pelo ‹ do Arquivo.
+  // ou cai em 'listas'. Usado pelo ‹ do Arquivo (volta para Configurações).
   const goBack = () => {
     if (screenHistory.length > 0) {
       const prev = screenHistory[screenHistory.length - 1];
@@ -376,7 +376,7 @@ function AppContent() {
         return (
           <SettingsScreen
             onChangeUserName={(name) => setUserName(name)}
-            onGoHome={goBack}
+            onGoHome={goHome}
             onOpenArchive={openArchive}
           />
         );

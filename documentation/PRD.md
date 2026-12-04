@@ -54,12 +54,13 @@ a mesma compra). O ponto forte do app é a **lista de mercado**.
   tarefa: só nome, sem quantidade nem preço (D-005).
 - **Regras de negócio:**
   - Item novo entra no topo da lista.
-  - **Herdar itens** e **Buscar itens** copiam itens das listas do próprio
-    usuário (ativas e arquivadas), com seleção múltipla. Nunca de lista
-    compartilhada **com** o usuário (D-004).
+  - **Herdar itens de outras listas** (uma tela só, D-025) copia itens das
+    listas do próprio usuário (ativas e arquivadas), com busca e seleção
+    múltipla: nome, quantidade e unidade, desmarcado e sem preço. Nunca de
+    lista compartilhada **com** o usuário (D-004).
   - Excluir item só pelo gesto ←, com confirmação.
 - **Critério de aceite:** item com unidade Tarefa não mostra quantidade nem
-  preço; Herdar/Buscar não lista as listas recebidas de outra pessoa.
+  preço; Herdar não lista as listas recebidas de outra pessoa.
 
 ### F3 — Total da compra
 - **O que faz:** barra fixa acima dos itens com `Total: R$ x,xx`, somando
@@ -72,9 +73,9 @@ a mesma compra). O ponto forte do app é a **lista de mercado**.
 - **O que faz:** só lista **concluída** e **própria** pode ser arquivada
   (botão no rodapé do detalhe). Arquivar encerra o compartilhamento (D-003).
   Em Configurações › Arquivo de Listas: gesto → recupera (volta concluída),
-  gesto ← exclui definitivamente.
-- **Observação:** o Rangel acha o arquivo "mal aproveitado, pouco intuitivo"
-  — repensar está no Roadmap (ideia #17).
+  gesto ← exclui definitivamente. O arquivo é **histórico de consulta**
+  (D-024): busca pelo nome no topo, com resultado separado em Listas e Itens;
+  cada item mostra em quais listas apareceu, quando e quanto custou.
 
 ### F5 — Compartilhamento em tempo real
 - **O que faz:** conectar com outra pessoa por código de convite (8

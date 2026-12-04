@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { Text } from './AppText';
+import PersonIcon from './PersonIcon';
 import { useFirebase } from '../contexts/FirebaseContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -29,7 +30,7 @@ interface Props {
 }
 
 export default function ShareModal({ visible, onClose, listName, currentSharedWithUid, onToggle }: Props) {
-  const { colors } = useTheme();
+  const { colors, globalStyles } = useTheme();
   const { t } = useLanguage();
   const { userId, sharingEnabled } = useFirebase();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -104,8 +105,8 @@ export default function ShareModal({ visible, onClose, listName, currentSharedWi
           <View style={styles.sheet}>
             <Text style={styles.title}>{t.common.share}</Text>
             <Text style={styles.emptyText}>{t.sharing.modalDisabled}</Text>
-            <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-              <Text style={styles.closeBtnText}>{t.sharing.modalClose}</Text>
+            <TouchableOpacity style={[globalStyles.buttonPrimary, styles.closeBtn]} onPress={onClose}>
+              <Text style={globalStyles.buttonPrimaryText}>{t.sharing.modalClose}</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
@@ -134,7 +135,7 @@ export default function ShareModal({ visible, onClose, listName, currentSharedWi
                   style={[styles.connRow, isShared && styles.connRowActive]}
                   onPress={() => handleToggle(conn)}
                   disabled={loadingUid !== null}>
-                  <Text style={styles.connAvatar}>👤</Text>
+                  <PersonIcon color={colors.primary} size={16} />
                   <View style={styles.connNameWrap}>
                     <Text style={styles.connName}>{partnerName}</Text>
                     {ambiguous && (
@@ -152,8 +153,8 @@ export default function ShareModal({ visible, onClose, listName, currentSharedWi
             })
           )}
 
-          <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-            <Text style={styles.closeBtnText}>{t.sharing.modalClose}</Text>
+          <TouchableOpacity style={[globalStyles.buttonPrimary, styles.closeBtn]} onPress={onClose}>
+            <Text style={globalStyles.buttonPrimaryText}>{t.sharing.modalClose}</Text>
           </TouchableOpacity>
         </View>
       </TouchableOpacity>
@@ -205,7 +206,6 @@ function createStyles(c: typeof import('../styles/theme').darkColors) {
       borderColor: c.primary,
       backgroundColor: c.bgMain,
     },
-    connAvatar: { fontSize: 20 },
     connNameWrap: { flex: 1 },
     connName: { color: c.textPrimary, fontSize: 15, fontWeight: '500' },
     connMeta: { color: c.textSecondary, fontSize: 12, marginTop: 2 },
@@ -217,14 +217,6 @@ function createStyles(c: typeof import('../styles/theme').darkColors) {
       color: c.primary,
       fontWeight: '600',
     },
-    closeBtn: {
-      marginTop: 8,
-      paddingVertical: 13,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: c.border,
-      alignItems: 'center',
-    },
-    closeBtnText: { color: c.textSecondary, fontSize: 15 },
+    closeBtn: { marginTop: 8 },
   });
 }

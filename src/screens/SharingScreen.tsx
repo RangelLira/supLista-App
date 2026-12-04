@@ -16,6 +16,7 @@ import {
   View,
 } from 'react-native';
 import { Text, TextInput } from '../components/AppText';
+import PersonIcon from '../components/PersonIcon';
 import QRCode from 'react-native-qrcode-svg';
 import { useFirebase } from '../contexts/FirebaseContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -399,7 +400,7 @@ export default function SharingScreen() {
             </Text>
             {incomingRequests.map(req => (
               <View key={req.id} style={styles.requestRow}>
-                <Text style={styles.requestAvatar}>👤</Text>
+                <PersonIcon color={colors.primary} size={16} />
                 <Text style={styles.requestName}>{req.fromDisplayName}</Text>
                 <TouchableOpacity style={styles.acceptBtn} onPress={() => handleAccept(req)}>
                   <Text style={styles.acceptBtnText}>{t.sharing.accept}</Text>
@@ -465,7 +466,7 @@ export default function SharingScreen() {
                   const isSent = conn.fromUid === userId;
                   return (
                     <View key={conn.id} style={styles.connectionRow}>
-                      <Text style={styles.connectionAvatar}>👤</Text>
+                      <PersonIcon color={colors.primary} size={16} />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.connectionName}>{name}</Text>
                         <Text style={styles.connectionMeta}>
@@ -549,7 +550,6 @@ function createStyles(c: typeof import('../styles/theme').darkColors) {
       borderTopColor: c.border,
       marginTop: 4,
     },
-    requestAvatar: { fontSize: 20 },
     requestName: { flex: 1, color: c.textPrimary, fontSize: 14, fontWeight: '600' },
     acceptBtn: { backgroundColor: c.success, borderRadius: 6, paddingVertical: 6, paddingHorizontal: 12 },
     acceptBtnText: { color: 'white', fontSize: 12, fontWeight: '600' },
@@ -605,7 +605,6 @@ function createStyles(c: typeof import('../styles/theme').darkColors) {
       borderTopColor: c.border,
       marginTop: 4,
     },
-    connectionAvatar: { fontSize: 22 },
     connectionName: { color: c.textPrimary, fontSize: 14, fontWeight: '600' },
     connectionMeta: { color: c.textSecondary, fontSize: 12, marginTop: 2 },
     disconnectBtn: {

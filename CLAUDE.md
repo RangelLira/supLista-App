@@ -6,7 +6,7 @@ tempo real com outra pessoa. Gratuito, sem anúncios, código aberto. O ponto
 forte é a **lista de mercado**.
 
 - **Plataforma:** **Android exclusivamente** (D-019). Não há código iOS e não haverá versão iOS
-- **Pacote/ID:** `com.contestsoftware.suplista` · versão **1.2.0 (versionCode 19)** · Firebase: projeto `supApps`
+- **Pacote/ID:** `com.contestsoftware.suplista` · versão **1.2.1 (versionCode 20)** · Firebase: projeto `supApps`
 - **Repositório:** `github.com/RangelLira/supLista-App` (público; `docs/` = site e política de privacidade no GitHub Pages)
 - **Idioma do produto:** pt, en, es (dicionário próprio)
 - **Projeto independente:** nasceu de um fork de outro app, mas **não citar esse app** no código nem nos docs

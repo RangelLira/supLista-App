@@ -29,9 +29,18 @@
 
 ## Componentes e padrões
 
-- **Cabeçalho:** só título e subtítulo centralizados. Exceções permitidas,
-  ambas em posição absoluta: o menu hambúrguer (direita, alinhado a
-  `HEADER_TOP_PADDING`) e o `RESET` de `__DEV__` (esquerda).
+- **Cabeçalho:** título e subtítulo centralizados. A linha do título é o
+  `HeaderRow` (`src/components/HeaderRow.tsx`): seta ‹ à esquerda, título no
+  meio, hambúrguer à direita, os três centrados na altura do título. Seta e
+  hambúrguer têm o mesmo tamanho (22) e o mesmo traço (2,5), e as laterais têm
+  largura fixa para o título não sair do centro. Nunca posicionar esses botões
+  com `position: 'absolute'`. Única exceção: o `RESET` de `__DEV__`.
+- **Pessoa / compartilhamento:** `PersonIcon` (vetor, na cor do tema), nunca os
+  emojis 👤/👥 (cor fixa azul). Uma pessoa nas conexões; `pair` no card da lista.
+- **Modal com texto longo** (Adicionar item, Anotações): ancorado no topo
+  (`paddingTop: HEADER_TOP_PADDING + 8`), senão o teclado cobre; campo com
+  altura máxima e rolagem própria.
+- **Botões de fechar/confirmar de modal:** `buttonPrimary` (cor do tema).
 - **Card de lista:** uma linha, sem expandir. Concluída = opacidade menor e
   texto riscado (sem mudar de lugar).
 - **Botões do detalhe:** `actionBarRow`/`actionBarBtn`, todos na cor do tema

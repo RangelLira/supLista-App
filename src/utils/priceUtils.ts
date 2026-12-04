@@ -38,3 +38,6 @@ export function normalizePrice(input: string): number | null {
   const value = parseFloat(normalized);
   return isNaN(value) || value < 0 ? null : value;
 }
+
+// "R$ 18,90" — mesmo formato do total e do preço na lista.
+export const formatMoney = (v: number) => `R$ ${v.toFixed(2).replace('.', ',')}`;

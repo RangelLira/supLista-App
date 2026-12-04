@@ -15,6 +15,8 @@ import {
   View,
 } from 'react-native';
 import { Text } from '../components/AppText';
+import HeaderRow from '../components/HeaderRow';
+import PersonIcon from '../components/PersonIcon';
 import ShareModal from '../components/ShareModal';
 import SwipeRow from '../components/SwipeRow';
 import { CreateListForm, ShoppingListScreen } from '../components/ShoppingList';
@@ -22,7 +24,7 @@ import { useFirebase } from '../contexts/FirebaseContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useToast } from '../hooks/useToast';
-import { darkColors, HEADER_TOP_PADDING } from '../styles/theme';
+import { darkColors } from '../styles/theme';
 import { ShoppingList } from '../types';
 import { exitSharedList, shareList, unshareList } from '../utils/firestore';
 import { formatHeaderDate } from '../utils/dateUtils';
@@ -105,7 +107,6 @@ function createStyles(c: typeof darkColors) {
     listCompletedDateText: { color: c.success, fontSize: 10, fontWeight: '600' },
     listCompletedTimeText: { color: c.success, fontSize: 10 },
     listBadgesRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    listBadgeIcon: { fontSize: 14 },
 
     listSupplier: {
       color: c.textSecondary,
@@ -238,19 +239,6 @@ function createStyles(c: typeof darkColors) {
       fontSize: 9,
       color: c.textSecondary,
       opacity: 0.5,
-    },
-    menuBtn: {
-      position: 'absolute',
-      right: 20,
-      top: HEADER_TOP_PADDING + 8,
-      padding: 6,
-      gap: 4,
-    },
-    menuBtnBar: {
-      width: 22,
-      height: 2.5,
-      borderRadius: 1.5,
-      backgroundColor: 'white',
     },
     bottomBar: {
       padding: 16,
@@ -503,7 +491,7 @@ export default function ListsScreen({ userName, lists, onSaveList, onUpdateList,
               {syncingListId === list.id ? (
                 <ActivityIndicator size="small" color={colors.primary} style={{ width: 14 }} />
               ) : (
-                <Text style={[styles.listBadgeIcon, syncSuccessListId === list.id && { color: colors.success }]}>👥</Text>
+                <PersonIcon pair size={13} color={syncSuccessListId === list.id ? colors.success : colors.primary} />
               )}
             </View>
           )}
@@ -585,18 +573,13 @@ export default function ListsScreen({ userName, lists, onSaveList, onUpdateList,
         <View style={globalStyles.screen}>
           {/* HEADER */}
           <Animated.View style={[globalStyles.header, { opacity: headerOpacity, transform: [{ translateY: headerY }] }]}>
-            <Text style={globalStyles.headerTitle}>{t.lists.title}</Text>
+            <HeaderRow onMenu={onOpenSettings}>
+              <Text style={globalStyles.headerTitle}>{t.lists.title}</Text>
+            </HeaderRow>
             <Text style={globalStyles.headerSubtitle}>{formatHeaderDate(new Date(), lang)}</Text>
             {__DEV__ && (
               <TouchableOpacity style={styles.headerResetBtn} onPress={handleReset}>
                 <Text style={styles.headerResetText}>RESET</Text>
-              </TouchableOpacity>
-            )}
-            {onOpenSettings && (
-              <TouchableOpacity style={styles.menuBtn} onPress={onOpenSettings}>
-                <View style={styles.menuBtnBar} />
-                <View style={styles.menuBtnBar} />
-                <View style={styles.menuBtnBar} />
               </TouchableOpacity>
             )}
           </Animated.View>
